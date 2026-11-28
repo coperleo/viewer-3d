@@ -78,7 +78,7 @@ function makeGlowTexture(hexColor = '#ffe49e') {
 
 async function initCover() {
   try {
-    const res = await fetch(`${BASE_PATH}/config.json?v=1`);
+    const res = await fetch(`${BASE_PATH}/config.json?v=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) throw new Error('Config non trovato');
     config = await res.json();
   } catch (err) {
@@ -88,6 +88,7 @@ async function initCover() {
     return;
   }
 
+  const assetVer = config.version || 1;
   if (config.accent) {
     document.documentElement.style.setProperty('--accent', config.accent);
   }
@@ -99,7 +100,7 @@ async function initCover() {
     els.watermark.textContent = config.copyright;
   }
   if (config.poster) {
-    els.poster.src = `${BASE_PATH}/${config.poster}`;
+    els.poster.src = `${BASE_PATH}/${config.poster}?v=${assetVer}`;
   } else {
     els.poster.classList.add('hidden');
   }
@@ -197,7 +198,8 @@ function setupThree() {
 
 function loadModel() {
   const loader = new GLTFLoader();
-  const url = `${BASE_PATH}/${config.model || 'model.glb'}`;
+  const assetVer = config.version || 1;
+  const url = `${BASE_PATH}/${config.model || 'model.glb'}?v=${assetVer}`;
 
   loader.load(
     url,
