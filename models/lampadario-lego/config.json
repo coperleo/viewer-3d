@@ -1,0 +1,344 @@
+{
+  "slug": "lampadario-lego",
+  "title": "Lampadario LEGO Technic Gigante",
+  "subtitle": "Doppia luce LED · 33 parti stampate + cablaggio spiralato",
+  "accent": "#ffffff",
+  "poster": "poster.webp",
+  "model": "model.glb",
+  "copyright": "© 2026 Vincenzo D'Ambrosio (Coperleo) · Solo visione dimostrativa",
+  "camera": {
+    "position": [
+      -0.42,
+      -0.48,
+      2.58
+    ],
+    "target": [
+      0.02,
+      -0.08,
+      0.0
+    ],
+    "fov": 36
+  },
+  "lights": [
+    {
+      "id": "L1",
+      "label": "Luce 1 · Braccio",
+      "mesh": "bulb_left_glass",
+      "color": "#ffdf9e",
+      "emissive": "#ffcf70",
+      "intensity": 2.4,
+      "distance": 2.6,
+      "position": [
+        -1.033,
+        -0.1134,
+        -0.1707
+      ],
+      "explode": [
+        -0.48,
+        -0.48,
+        -0.04
+      ]
+    },
+    {
+      "id": "L2",
+      "label": "Luce 2 · Pendente",
+      "mesh": "bulb_right_glass",
+      "color": "#ffdf9e",
+      "emissive": "#ffcf70",
+      "intensity": 2.4,
+      "distance": 2.6,
+      "position": [
+        1.0081,
+        -0.6202,
+        -0.0871
+      ],
+      "explode": [
+        0.26,
+        -0.74,
+        0.0
+      ]
+    }
+  ],
+  "defaultLightState": 3,
+  "parts": {
+    "left_ceiling_plate": {
+      "explode": [
+        0.0,
+        0.34,
+        0.0
+      ],
+      "label": "Piastra Fissaggio Soffitto (Sx)",
+      "desc": "Staffa interna ancorata al soffitto dentro il mattoncino rosso 2x2."
+    },
+    "left_red_brick": {
+      "explode": [
+        0.0,
+        0.06,
+        0.0
+      ],
+      "label": "Mattoncino Rosso 2×2 Gigante",
+      "desc": "Corpo portante sinistro stampato in PLA rosso con alloggiamento cavi interno."
+    },
+    "left_manometer": {
+      "explode": [
+        0.02,
+        -0.18,
+        0.16
+      ],
+      "label": "Tile Manometro Technic",
+      "desc": "Quadrante decorativo LEGO stampato multi-parte con foro per il pressacavo."
+    },
+    "left_front_connector": {
+      "explode": [
+        0.08,
+        0.06,
+        0.26
+      ],
+      "label": "Connettore Frontale Grigio",
+      "desc": "Blocco Technic a 3 sedi montato sul fronte del mattoncino rosso."
+    },
+    "left_front_pins": {
+      "explode": [
+        0.08,
+        0.06,
+        0.46
+      ],
+      "label": "Pin Technic Neri Frontali",
+      "desc": "Coppia di pin a frizione neri che bloccano il connettore frontale."
+    },
+    "left_blue_pin": {
+      "explode": [
+        0.14,
+        -0.26,
+        0.32
+      ],
+      "label": "Pin Lungo Blu 3L",
+      "desc": "Classico pin lungo blu LEGO Technic con collare e scanalature a frizione."
+    },
+    "left_rear_connector": {
+      "explode": [
+        -0.04,
+        0.06,
+        -0.24
+      ],
+      "label": "Snodo Posteriore Grigio",
+      "desc": "Connettore angolare che collega il mattoncino rosso al braccio giallo."
+    },
+    "left_rear_pins": {
+      "explode": [
+        -0.04,
+        0.06,
+        -0.44
+      ],
+      "label": "Pin Technic Neri Posteriori",
+      "desc": "Coppia di perni di fissaggio sul lato posteriore del gruppo sinistro."
+    },
+    "left_red_axle": {
+      "explode": [
+        -0.14,
+        -0.2,
+        -0.52
+      ],
+      "label": "Asse a Croce Rosso (Sx)",
+      "desc": "Perno a sezione cruciforme che vincola lo snodo al braccio portalampada."
+    },
+    "left_yellow_arm": {
+      "explode": [
+        -0.28,
+        -0.14,
+        -0.04
+      ],
+      "label": "Braccio Angolare Giallo #5",
+      "desc": "Connettore Technic a 112,5° con sede E27 integrata per la prima lampadina."
+    },
+    "left_big_grey_gear": {
+      "explode": [
+        -0.44,
+        -0.06,
+        -0.34
+      ],
+      "label": "Ingranaggio Denti Dritti 24T",
+      "desc": "Ruota dentata grigio chiaro calettata sul retro del braccio giallo."
+    },
+    "left_tan_bevel_gear": {
+      "explode": [
+        -0.3,
+        -0.12,
+        0.26
+      ],
+      "label": "Ingranaggio Conico Marrone (Sx)",
+      "desc": "Ingranaggio conico 20T frontale in PLA marrone caldo."
+    },
+    "left_grey_cross_axle": {
+      "explode": [
+        -0.32,
+        -0.12,
+        0.46
+      ],
+      "label": "Asse a Croce Grigio",
+      "desc": "Albero Technic che fissa l'ingranaggio conico anteriore al braccio giallo."
+    },
+    "bulb_left_base": {
+      "explode": [
+        -0.48,
+        -0.48,
+        -0.04
+      ],
+      "label": "Lampadina LED #1 (Attacco)",
+      "desc": "Corpo dissipatore E27 coassiale al braccio giallo (inclinazione 22,5°)."
+    },
+    "bulb_left_glass": {
+      "explode": [
+        -0.48,
+        -0.48,
+        -0.04
+      ],
+      "label": "Lampadina LED #1 (Bulbo)",
+      "desc": "Diffusore opale caldo controllabile indipendentemente dal relè luci."
+    },
+    "cable_gland_left": {
+      "explode": [
+        0.02,
+        -0.29,
+        0.16
+      ],
+      "label": "Pressacavo PG Grigio (Sx)",
+      "desc": "Uscita stagna del cavo spiralato dal blocchetto del manometro."
+    },
+    "cable_gland_right": {
+      "explode": [
+        -0.14,
+        0.16,
+        0.0
+      ],
+      "label": "Pressacavo PG Grigio (Dx)",
+      "desc": "Ingresso del cavo spiralato sulla spalla della staffa nera destra."
+    },
+    "coiled_cord": {
+      "explode": [
+        0.0,
+        -0.45,
+        0.02
+      ],
+      "label": "Filo a Molla Spiralato Nero",
+      "desc": "Cavo elettrico spiralato che porta l'alimentazione tra i due blocchi a soffitto."
+    },
+    "right_ceiling_plate": {
+      "explode": [
+        0.06,
+        0.42,
+        0.0
+      ],
+      "label": "Piastra Fissaggio Soffitto (Dx)",
+      "desc": "Staffa di ancoraggio a soffitto nascosta dentro il supporto nero destro."
+    },
+    "right_black_bracket": {
+      "explode": [
+        0.06,
+        0.16,
+        0.0
+      ],
+      "label": "Staffa Technic Nera a Soffitto",
+      "desc": "Struttura portante del secondo punto luce con sede per gli ingranaggi conici."
+    },
+    "right_top_tan_gear": {
+      "explode": [
+        0.06,
+        0.04,
+        0.36
+      ],
+      "label": "Ingranaggio Conico Superiore",
+      "desc": "Primo ingranaggio conico marrone in presa a 90° con la ruota grande."
+    },
+    "right_blue_cross_axle": {
+      "explode": [
+        0.06,
+        0.04,
+        0.58
+      ],
+      "label": "Perno a Croce Blu",
+      "desc": "Asse di bloccaggio blu dell'ingranaggio conico superiore."
+    },
+    "right_big_tan_gear": {
+      "explode": [
+        -0.18,
+        -0.32,
+        0.14
+      ],
+      "label": "Grande Ingranaggio Conico 36T",
+      "desc": "Ruota conica principale del gruppo destro in presa con il pignone superiore."
+    },
+    "right_black_connector": {
+      "explode": [
+        0.26,
+        -0.02,
+        0.0
+      ],
+      "label": "Snodo Nero Portalampada",
+      "desc": "Connettore Technic nero di supporto tra l'asse rosso e il portalampada."
+    },
+    "right_red_cross_axle": {
+      "explode": [
+        0.64,
+        -0.02,
+        0.0
+      ],
+      "label": "Asse a Croce Rosso (Dx)",
+      "desc": "Albero passante rosso che unisce la ruota conica allo snodo nero."
+    },
+    "right_side_cable": {
+      "explode": [
+        0.42,
+        0.16,
+        -0.14
+      ],
+      "label": "Cavo di Rinvio Laterale",
+      "desc": "Passaggio esterno del cavo elettrico dalla staffa nera al portalampada."
+    },
+    "right_black_socket": {
+      "explode": [
+        0.26,
+        -0.22,
+        0.0
+      ],
+      "label": "Ghiera Portalampada Nera",
+      "desc": "Raccordo cilindrico nero da cui scende il cavo della lampada sospesa."
+    },
+    "right_drop_cable": {
+      "explode": [
+        0.26,
+        -0.38,
+        0.0
+      ],
+      "label": "Cavo di Sospensione Verticale",
+      "desc": "Gommino pressacavo e cavo nero che sostiene il modulo pendente."
+    },
+    "right_hanging_grey_piece": {
+      "explode": [
+        0.26,
+        -0.56,
+        0.0
+      ],
+      "label": "Modulo Pendente Grigio a 2 Croci",
+      "desc": "Pezzo Technic sospeso a mezz'aria che incornicia la seconda lampadina."
+    },
+    "bulb_right_base": {
+      "explode": [
+        0.26,
+        -0.74,
+        0.0
+      ],
+      "label": "Lampadina LED #2 (Colletto)",
+      "desc": "Dissipatore alettato E27 inserito nel modulo grigio pendente."
+    },
+    "bulb_right_glass": {
+      "explode": [
+        0.26,
+        -0.74,
+        0.0
+      ],
+      "label": "Lampadina LED #2 (Bulbo)",
+      "desc": "Secondo punto luce LED controllabile separatamente dal selettore relè."
+    }
+  }
+}

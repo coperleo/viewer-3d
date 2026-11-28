@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Coperleo 3D Viewer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/viewer.css?v=1.0" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="viewer-root" class="viewer-shell">
+    <!-- CAD corner brackets -->
+    <div class="cad-corners" aria-hidden="true"></div>
+
+    <!-- Click-to-Load Cover (0 KB GLB & 0 GPU until user clicks!) -->
+    <div id="cover-overlay" class="cover-overlay">
+      <img id="cover-poster" class="cover-poster" alt="Anteprima modello 3D" />
+      <div class="cover-scrim"></div>
+      <div class="cover-content">
+        <div class="cover-badge">
+          <span class="pulse-dot"></span>
+          <span>COPERLEO // VIEWER 3D INTERATTIVO</span>
+        </div>
+        <h1 id="cover-title" class="cover-title">Caricamento progetto…</h1>
+        <p id="cover-subtitle" class="cover-subtitle"></p>
+        <button id="btn-launch-3d" class="btn-launch" type="button">
+          <span class="btn-launch-icon">▶</span>
+          <span>Esplora in 3D</span>
+        </button>
+        <div class="cover-hints">Ruota 360° · Esploso interattivo · Raggi X</div>
+      </div>
+    </div>
+
+    <!-- Loading Progress Overlay -->
+    <div id="loader-overlay" class="loader-overlay hidden">
+      <div class="loader-box">
+        <div class="loader-label">CARICAMENTO MODELLO 3D</div>
+        <div class="loader-bar-track"><div id="loader-bar" class="loader-bar-fill"></div></div>
+        <div id="loader-pct" class="loader-pct">0%</div>
+      </div>
+    </div>
+
+    <!-- 3D WebGL Canvas Mount -->
+    <div id="canvas-wrap" class="canvas-wrap"></div>
+
+    <!-- Top HUD: Project tag + Selected Part Inspector -->
+    <div id="hud-top" class="hud-top hidden">
+      <div class="hud-title-chip">
+        <span class="pulse-dot"></span>
+        <span id="hud-project-name">3D MODEL</span>
+      </div>
+      <div class="hud-top-actions">
+        <button id="btn-reset" class="hud-icon-btn" type="button" title="Ripristina vista">⌖</button>
+        <button id="btn-spin" class="hud-icon-btn" type="button" title="Auto-rotazione">⟳</button>
+        <button id="btn-xray" class="hud-icon-btn" type="button" title="Modalità Raggi X">◫</button>
+        <button id="btn-fullscreen" class="hud-icon-btn" type="button" title="Schermo intero">⛶</button>
+      </div>
+    </div>
+
+    <!-- Click-on-part Technical Card -->
+    <div id="part-inspector" class="part-inspector hidden">
+      <div class="part-inspector-head">
+        <span class="part-tag">COMPONENTE</span>
+        <button id="part-close" class="part-close" type="button" aria-label="Chiudi">×</button>
+      </div>
+      <div id="part-name" class="part-name"></div>
+      <div id="part-desc" class="part-desc"></div>
+    </div>
+
+    <!-- Bottom Interactive Dock: Explode Slider + Optional 3-Position Relay Light Switch -->
+    <div id="hud-bottom" class="hud-bottom hidden">
+      <!-- Explode Control -->
+      <div class="ctrl-group ctrl-explode">
+        <button id="btn-explode-toggle" class="ctrl-pill-btn" type="button">ESPLODI</button>
+        <input id="slider-explode" class="explode-slider" type="range" min="0" max="100" value="0" aria-label="Esploso" />
+        <span id="explode-val" class="ctrl-readout">0%</span>
+      </div>
+
+      <!-- Optional 3-Position Relay Light Control (shown when project has lights[]) -->
+      <div id="ctrl-relay" class="ctrl-group ctrl-relay hidden">
+        <span class="relay-label" title="Relè luci a 3 posizioni">RELÈ</span>
+        <div class="relay-switch" role="group" aria-label="Controllo luci relè">
+          <button type="button" class="relay-btn" data-state="0" title="Tutte spente">OFF</button>
+          <button type="button" class="relay-btn" data-state="1" title="Solo Luce 1">L1</button>
+          <button type="button" class="relay-btn" data-state="2" title="Solo Luce 2">L2</button>
+          <button type="button" class="relay-btn" data-state="3" title="Entrambe accese">L1+L2</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Discreet Copyright Watermark -->
+    <div id="watermark" class="watermark">© Coperleo · Solo visione dimostrativa</div>
+  </div>
+
+  <script type="module" src="./js/viewer.js?v=1.0"></script>
+</body>
+</html>
