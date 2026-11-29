@@ -1,0 +1,188 @@
+{
+  "slug": "bob-sdraiato",
+  "version": 1,
+  "title": "Bob — Lampada Seduto Relax",
+  "subtitle": "KIT LAMP 001 Bambu Lab · Filo a scomparsa · Sezione interattiva",
+  "hints": "Ruota 360° · Sezione interna · Clicca il controller sul filo per accendere/spegnere · Raggi X",
+  "accent": "#ffffff",
+  "poster": "poster.webp",
+  "model": "model.glb",
+  "copyright": "© 2026 Vincenzo D'Ambrosio (Coperleo) · Solo visione dimostrativa",
+  "gridY": -0.62,
+  "exposure": 1.06,
+  "envIntensity": 0.44,
+  "studioLightScale": 0.62,
+  "deskPlane": {
+    "radius": 1.75,
+    "color": "#0f131b",
+    "opacity": 0.94
+  },
+  "camera": {
+    "position": [
+      0.78,
+      0.34,
+      2.22
+    ],
+    "target": [
+      0.05,
+      -0.04,
+      0.0
+    ],
+    "fov": 35,
+    "minDistance": 0.85,
+    "maxDistance": 5.5
+  },
+  "section": {
+    "normal": [
+      -1,
+      0,
+      0
+    ],
+    "start": 0.48,
+    "end": -0.42,
+    "defaultVal": 0.0,
+    "toggleVal": 0.56,
+    "unclippedParts": [
+      "led_kit",
+      "led_emitter",
+      "cavo_usb",
+      "pulsantino"
+    ]
+  },
+  "lightControl": "single",
+  "defaultLightState": 1,
+  "xrayKeepOpaque": [
+    "led_kit",
+    "led_emitter",
+    "cavo_usb",
+    "pulsantino"
+  ],
+  "lights": [
+    {
+      "id": "L1",
+      "label": "LED Kit 001",
+      "color": "#ffefc8",
+      "intensity": 3.4,
+      "distance": 2.4,
+      "decay": 1.6,
+      "position": [
+        -0.0001,
+        -0.0851,
+        -0.0603
+      ],
+      "spotTarget": [
+        0.0,
+        -0.62,
+        0.0121
+      ],
+      "spotIntensity": 9.8,
+      "spotDistance": 3.6,
+      "spotAngle": 1.22,
+      "spotPenumbra": 0.78,
+      "spotDecay": 1.15,
+      "halo": true,
+      "haloScale": 0.52,
+      "haloOpacity": 0.46,
+      "floorPool": {
+        "x": 0.0,
+        "y": -0.62,
+        "z": 0.0121,
+        "size": 1.6,
+        "color": "#ffebc0",
+        "opacity": 0.8
+      },
+      "meshes": [
+        {
+          "name": "led_emitter",
+          "emissive": "#fff6dc",
+          "intensity": 2.8
+        },
+        {
+          "name": "luce_diffusore",
+          "emissive": "#fff4d8",
+          "intensity": 2.35
+        },
+        {
+          "name": "diffusore_interno",
+          "emissive": "#ffe8b8",
+          "intensity": 0.34
+        }
+      ]
+    }
+  ],
+  "parts": {
+    "corpo_bob": {
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "label": "Corpo Omino Bob (Mani Appoggiate)",
+      "desc": "Posa rilassata modellata in Blender e svuotata in Fusion 360 con condotto interno passante dal collo alla fessura posteriore, stampata in PLA Matte Verde Oliva."
+    },
+    "paralume_esterno": {
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "label": "Paralume Esterno Inclinato (7°)",
+      "desc": "Paralume scuro opaco sorretto dalla mano sinistra dell'omino, con sede Ø60 mm per il kit LED Bambu Lab e aggancio a baionetta interno."
+    },
+    "diffusore_interno": {
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "label": "Diffusore Interno + Traliccio a 3 Razze",
+      "desc": "Cono interno bianco con traliccio strutturale a 3 razze e chiusura rotativa Twist-Lock: niente colla, niente viti, luce diffusa verso il basso."
+    },
+    "luce_diffusore": {
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "label": "Superficie Diffondente Inferiore",
+      "desc": "Base luminosa del diffusore che illumina il busto dell'omino e crea un cono di luce calda sulla scrivania."
+    },
+    "led_kit": {
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "label": "Bambu Lab LED Lamp Kit 001 (MH001)",
+      "desc": "Modulo LED in alluminio Ø60 mm alimentato a 5 V USB, incassato nella sommità del paralume."
+    },
+    "led_emitter": {
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "label": "Lente LED Kit 001",
+      "desc": "Sorgente LED rivolta verso il basso: clicca sul controller in linea sul cavo o sul pulsante LUCE per accenderla/spegnerla."
+    },
+    "cavo_usb": {
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "label": "Cavo USB a Scomparsa",
+      "desc": "Scende dal modulo LED lungo il traliccio a 3 razze, attraversa il busto cavo ed esce a filo dalla sede posteriore sotto la base."
+    },
+    "pulsantino": {
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "label": "Controller Dimmer In Linea (4 Tasti)",
+      "desc": "Clicca qui (o usa il selettore LUCE in basso) per accendere e spegnere la lampada! Dimensionato per passare intero nel canale interno senza tagliare il cavo.",
+      "toggleLight": true
+    }
+  }
+}

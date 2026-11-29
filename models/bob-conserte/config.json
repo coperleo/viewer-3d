@@ -1,0 +1,188 @@
+{
+  "slug": "bob-conserte",
+  "version": 1,
+  "title": "Bob — Lampada Braccia Conserte",
+  "subtitle": "KIT LAMP 001 Bambu Lab · Filo a scomparsa · Sezione interattiva",
+  "hints": "Ruota 360° · Sezione interna · Clicca il pulsantino per accendere/spegnere · Raggi X",
+  "accent": "#ffffff",
+  "poster": "poster.webp",
+  "model": "model.glb",
+  "copyright": "© 2026 Vincenzo D'Ambrosio (Coperleo) · Solo visione dimostrativa",
+  "gridY": -0.68,
+  "exposure": 1.06,
+  "envIntensity": 0.42,
+  "studioLightScale": 0.62,
+  "deskPlane": {
+    "radius": 1.75,
+    "color": "#0f131b",
+    "opacity": 0.94
+  },
+  "camera": {
+    "position": [
+      0.58,
+      0.36,
+      2.38
+    ],
+    "target": [
+      0.06,
+      0.02,
+      0.0
+    ],
+    "fov": 35,
+    "minDistance": 0.85,
+    "maxDistance": 5.5
+  },
+  "section": {
+    "normal": [
+      0,
+      0,
+      -1
+    ],
+    "start": 0.42,
+    "end": -0.34,
+    "defaultVal": 0.0,
+    "toggleVal": 0.54,
+    "unclippedParts": [
+      "led_kit",
+      "led_emitter",
+      "cavo_usb",
+      "pulsantino"
+    ]
+  },
+  "lightControl": "single",
+  "defaultLightState": 1,
+  "xrayKeepOpaque": [
+    "led_kit",
+    "led_emitter",
+    "cavo_usb",
+    "pulsantino"
+  ],
+  "lights": [
+    {
+      "id": "L1",
+      "label": "LED Kit 001",
+      "color": "#fff2d4",
+      "intensity": 3.4,
+      "distance": 2.4,
+      "decay": 1.6,
+      "position": [
+        -0.0025,
+        0.1537,
+        0.0073
+      ],
+      "spotTarget": [
+        0.0,
+        -0.68,
+        0.0221
+      ],
+      "spotIntensity": 9.5,
+      "spotDistance": 3.6,
+      "spotAngle": 1.18,
+      "spotPenumbra": 0.78,
+      "spotDecay": 1.15,
+      "halo": true,
+      "haloScale": 0.54,
+      "haloOpacity": 0.46,
+      "floorPool": {
+        "x": 0.0,
+        "y": -0.68,
+        "z": 0.0221,
+        "size": 1.55,
+        "color": "#fff0c8",
+        "opacity": 0.78
+      },
+      "meshes": [
+        {
+          "name": "led_emitter",
+          "emissive": "#fff6dc",
+          "intensity": 2.8
+        },
+        {
+          "name": "luce_diffusore",
+          "emissive": "#fff6e0",
+          "intensity": 2.35
+        },
+        {
+          "name": "diffusore_interno",
+          "emissive": "#ffecc2",
+          "intensity": 0.32
+        }
+      ]
+    }
+  ],
+  "parts": {
+    "corpo_bob": {
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "label": "Corpo Omino Bob (Braccia Conserte)",
+      "desc": "Scultura organica modellata in Blender e ingegnerizzata in Fusion 360 con canale interno cavo passante fino al piede destro, stampata in PLA Matte Blu."
+    },
+    "paralume_esterno": {
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "label": "Paralume Esterno Inclinato (7°)",
+      "desc": "Cono esterno in PLA Matte Blu con sede superiore Ø60 mm per il kit LED Bambu Lab e due pioli interni per la chiusura a baionetta senza viti né colla."
+    },
+    "diffusore_interno": {
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "label": "Diffusore Interno + Traliccio a 3 Razze",
+      "desc": "Cono bianco traslucido con traliccio strutturale interno a Y e incastri a baionetta a L: guida il cavo al centro e diffonde la luce verso il basso."
+    },
+    "luce_diffusore": {
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "label": "Superficie Diffondente Inferiore",
+      "desc": "Apertura inferiore del diffusore che distribuisce una luce morbida e uniforme verso le spalle e la scrivania."
+    },
+    "led_kit": {
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "label": "Bambu Lab LED Lamp Kit 001 (MH001)",
+      "desc": "Modulo LED in alluminio da 60 mm (5 V USB) incassato in cima al paralume e orientato verso il basso."
+    },
+    "led_emitter": {
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "label": "Lente LED Kit 001",
+      "desc": "Sorgente luminosa LED a luce calda/neutra controllabile dal pulsantino sul cavo o dal selettore LUCE."
+    },
+    "cavo_usb": {
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "label": "Cavo USB a Scomparsa",
+      "desc": "Passa intero dal LED lungo il traliccio e dentro la gamba destra senza tagliare né saldare fili, uscendo pulito dalla fessura sul tallone."
+    },
+    "pulsantino": {
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "label": "Pulsantino Interruttore In Linea",
+      "desc": "Clicca qui (o usa il selettore LUCE in basso) per accendere e spegnere la lampada! Passa intero nel canale interno durante il montaggio.",
+      "toggleLight": true
+    }
+  }
+}
