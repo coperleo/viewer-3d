@@ -1,6 +1,6 @@
 {
   "slug": "bob-conserte",
-  "version": 1,
+  "version": 2,
   "title": "Bob — Lampada Braccia Conserte",
   "subtitle": "KIT LAMP 001 Bambu Lab · Filo a scomparsa · Sezione interattiva",
   "hints": "Ruota 360° · Sezione interna · Clicca il pulsantino per accendere/spegnere · Raggi X",
@@ -9,28 +9,28 @@
   "model": "model.glb",
   "copyright": "© 2026 Vincenzo D'Ambrosio (Coperleo) · Solo visione dimostrativa",
   "gridY": -0.68,
-  "exposure": 1.06,
-  "envIntensity": 0.42,
-  "studioLightScale": 0.62,
+  "exposure": 1.02,
+  "envIntensity": 0.52,
+  "studioLightScale": 0.72,
   "deskPlane": {
-    "radius": 1.75,
+    "radius": 1.85,
     "color": "#0f131b",
     "opacity": 0.94
   },
   "camera": {
     "position": [
-      0.58,
-      0.36,
-      2.38
+      0.76,
+      0.44,
+      2.78
     ],
     "target": [
-      0.06,
-      0.02,
+      0.1,
+      -0.02,
       0.0
     ],
     "fov": 35,
     "minDistance": 0.85,
-    "maxDistance": 5.5
+    "maxDistance": 5.8
   },
   "section": {
     "normal": [
@@ -41,7 +41,7 @@
     "start": 0.42,
     "end": -0.34,
     "defaultVal": 0.0,
-    "toggleVal": 0.54,
+    "toggleVal": 0.59,
     "unclippedParts": [
       "led_kit",
       "led_emitter",
@@ -61,10 +61,10 @@
     {
       "id": "L1",
       "label": "LED Kit 001",
-      "color": "#fff2d4",
-      "intensity": 3.4,
-      "distance": 2.4,
-      "decay": 1.6,
+      "color": "#fff2d6",
+      "intensity": 1.25,
+      "distance": 2.2,
+      "decay": 1.8,
       "position": [
         -0.0025,
         0.1537,
@@ -75,37 +75,37 @@
         -0.68,
         0.0221
       ],
-      "spotIntensity": 9.5,
-      "spotDistance": 3.6,
-      "spotAngle": 1.18,
-      "spotPenumbra": 0.78,
-      "spotDecay": 1.15,
+      "spotIntensity": 2.8,
+      "spotDistance": 3.4,
+      "spotAngle": 1.28,
+      "spotPenumbra": 0.92,
+      "spotDecay": 1.45,
       "halo": true,
-      "haloScale": 0.54,
-      "haloOpacity": 0.46,
+      "haloScale": 0.42,
+      "haloOpacity": 0.22,
       "floorPool": {
         "x": 0.0,
         "y": -0.68,
         "z": 0.0221,
-        "size": 1.55,
-        "color": "#fff0c8",
-        "opacity": 0.78
+        "size": 1.45,
+        "color": "#ffefc8",
+        "opacity": 0.62
       },
       "meshes": [
         {
           "name": "led_emitter",
           "emissive": "#fff6dc",
-          "intensity": 2.8
+          "intensity": 2.1
         },
         {
           "name": "luce_diffusore",
-          "emissive": "#fff6e0",
-          "intensity": 2.35
+          "emissive": "#fff6e2",
+          "intensity": 1.65
         },
         {
           "name": "diffusore_interno",
           "emissive": "#ffecc2",
-          "intensity": 0.32
+          "intensity": 0.16
         }
       ]
     }

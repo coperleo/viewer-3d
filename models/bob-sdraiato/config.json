@@ -1,6 +1,6 @@
 {
   "slug": "bob-sdraiato",
-  "version": 1,
+  "version": 2,
   "title": "Bob — Lampada Seduto Relax",
   "subtitle": "KIT LAMP 001 Bambu Lab · Filo a scomparsa · Sezione interattiva",
   "hints": "Ruota 360° · Sezione interna · Clicca il controller sul filo per accendere/spegnere · Raggi X",
@@ -9,28 +9,28 @@
   "model": "model.glb",
   "copyright": "© 2026 Vincenzo D'Ambrosio (Coperleo) · Solo visione dimostrativa",
   "gridY": -0.62,
-  "exposure": 1.06,
-  "envIntensity": 0.44,
-  "studioLightScale": 0.62,
+  "exposure": 1.02,
+  "envIntensity": 0.52,
+  "studioLightScale": 0.72,
   "deskPlane": {
-    "radius": 1.75,
+    "radius": 1.85,
     "color": "#0f131b",
     "opacity": 0.94
   },
   "camera": {
     "position": [
-      0.78,
-      0.34,
-      2.22
+      0.92,
+      0.42,
+      2.58
     ],
     "target": [
-      0.05,
-      -0.04,
+      0.1,
+      -0.05,
       0.0
     ],
     "fov": 35,
     "minDistance": 0.85,
-    "maxDistance": 5.5
+    "maxDistance": 5.8
   },
   "section": {
     "normal": [
@@ -41,7 +41,7 @@
     "start": 0.48,
     "end": -0.42,
     "defaultVal": 0.0,
-    "toggleVal": 0.56,
+    "toggleVal": 0.57,
     "unclippedParts": [
       "led_kit",
       "led_emitter",
@@ -62,9 +62,9 @@
       "id": "L1",
       "label": "LED Kit 001",
       "color": "#ffefc8",
-      "intensity": 3.4,
-      "distance": 2.4,
-      "decay": 1.6,
+      "intensity": 1.25,
+      "distance": 2.2,
+      "decay": 1.8,
       "position": [
         -0.0001,
         -0.0851,
@@ -75,37 +75,37 @@
         -0.62,
         0.0121
       ],
-      "spotIntensity": 9.8,
-      "spotDistance": 3.6,
-      "spotAngle": 1.22,
-      "spotPenumbra": 0.78,
-      "spotDecay": 1.15,
+      "spotIntensity": 2.9,
+      "spotDistance": 3.4,
+      "spotAngle": 1.3,
+      "spotPenumbra": 0.92,
+      "spotDecay": 1.45,
       "halo": true,
-      "haloScale": 0.52,
-      "haloOpacity": 0.46,
+      "haloScale": 0.4,
+      "haloOpacity": 0.22,
       "floorPool": {
         "x": 0.0,
         "y": -0.62,
         "z": 0.0121,
-        "size": 1.6,
+        "size": 1.5,
         "color": "#ffebc0",
-        "opacity": 0.8
+        "opacity": 0.64
       },
       "meshes": [
         {
           "name": "led_emitter",
           "emissive": "#fff6dc",
-          "intensity": 2.8
+          "intensity": 2.1
         },
         {
           "name": "luce_diffusore",
           "emissive": "#fff4d8",
-          "intensity": 2.35
+          "intensity": 1.65
         },
         {
           "name": "diffusore_interno",
           "emissive": "#ffe8b8",
-          "intensity": 0.34
+          "intensity": 0.16
         }
       ]
     }
