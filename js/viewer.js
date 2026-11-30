@@ -41,6 +41,11 @@ const els = {
   ctrlRelay: document.getElementById('ctrl-relay'),
   relayLabel: document.getElementById('relay-label'),
   relaySwitch: document.getElementById('relay-switch'),
+  ctrlSim: document.getElementById('ctrl-sim'),
+  btnSimPlay: document.getElementById('btn-sim-play'),
+  btnSimSpeed: document.getElementById('btn-sim-speed'),
+  simReadout: document.getElementById('sim-readout'),
+  btnSimReset: document.getElementById('btn-sim-reset'),
   partBox: document.getElementById('part-inspector'),
   partName: document.getElementById('part-name'),
   partDesc: document.getElementById('part-desc'),
@@ -67,6 +72,10 @@ let clipHelperFrame = null;
 const partNodes = [];   // { node, basePos, explodeVec, key, meta }
 const meshRecords = []; // { mesh, origMat, xrayMat, edgeLines, partKey, clippable }
 const lightRig = [];    // { cfg, pointLight, spotLight, spotTarget, haloSprite, floorGlow, bulbMats, basePos, explodeVec }
+
+// Optional String Art live weaving simulator state
+let stringSim = null;
+let lastFrameTime = performance.now();
 
 function makeGlowTexture(warm = true) {
   const size = 128;
@@ -557,6 +566,11 @@ function loadModel() {
         applyLightState(lightState);
       }
 
+      // Setup optional String Art live weaving simulation
+      if (config.stringArtSim) {
+        initStringArtSim(config.stringArtSim);
+      }
+
       // Apply initial explode or section
       if (isSectionMode) {
         applySection(currentSlider);
@@ -576,6 +590,7 @@ function loadModel() {
         document.querySelector('.cad-corners').classList.add('hidden');
       }
       bindControls();
+      lastFrameTime = performance.now();
       animate();
       window.__VIEWER_READY__ = true;
     },
@@ -607,6 +622,16 @@ function applyExplode(t) {
     const baseY = typeof config.gridY === 'number' ? config.gridY : -0.92;
     studioGrid.position.y = baseY - t * 0.72;
     studioGrid.material.opacity = 0.42 * (1.0 - t * 0.65);
+  }
+  if (stringSim) {
+    // Keep woven Einstein strings riding cleanly with the exploded circular board!
+    const boardPart = partNodes.find((p) => p.key === 'quadro_einstein');
+    if (boardPart) {
+      stringSim.wovenGroup.position.copy(stringSim.basePivot).addScaledVector(boardPart.explodeVec, t);
+    }
+    const showLive = t < 0.04;
+    stringSim.liveThread.visible = showLive;
+    stringSim.pinMarker.visible = showLive;
   }
 }
 
@@ -803,8 +828,350 @@ function onResize() {
   renderer.setSize(w, h);
 }
 
+// ── String Art Robot Live Weaving Simulator (v2.2) ──
+async function initStringArtSim(scfg) {
+  const assetVer = config.version || 1;
+  let pins = [];
+  try {
+    const r = await fetch(`${BASE_PATH}/${scfg.pinsFile}?v=${assetVer}`);
+    pins = await r.json();
+  } catch (e) {
+    console.warn('StringArt pins load failed:', e);
+    return;
+  }
+  if (!Array.isArray(pins) || pins.length < 2) return;
+
+  const pinCount = scfg.pinCount || 200;
+  const maxLines = pins.length - 1;
+  const nailR = scfg.nailRadius || 0.8037;
+  const nailY = scfg.nailWrapLocalY || 0.084;
+  const basePivot = new THREE.Vector3(...(scfg.boardPivot || [0, 0, 0]));
+
+  // Find rotating board nodes, pinion node and servo lever+BIC node
+  const boardNodes = (scfg.boardRotateNodes || [])
+    .map((k) => partNodes.find((p) => p.key === k)?.node)
+    .filter(Boolean);
+  const pinionNode = partNodes.find((p) => p.key === scfg.pinionNode)?.node || null;
+  const leverNode = partNodes.find((p) => p.key === scfg.leverNode)?.node || null;
+
+  // Precompute local 3D positions of all 200 nails around boardPivot
+  const pinLocalPos = [];
+  for (let i = 0; i < pinCount; i++) {
+    const ang = (i / pinCount) * Math.PI * 2;
+    pinLocalPos.push(new THREE.Vector3(nailR * Math.cos(ang), nailY, nailR * Math.sin(ang)));
+  }
+
+  // Pre-fill all 1500 Einstein chord vertices into one static BufferGeometry (zero GC!)
+  const chordPositions = new Float32Array(maxLines * 2 * 3);
+  for (let k = 0; k < maxLines; k++) {
+    const p0 = pinLocalPos[pins[k] % pinCount];
+    const p1 = pinLocalPos[pins[k + 1] % pinCount];
+    const base = k * 6;
+    // Slight deterministic micro-jitter in Y so overlapping chords layer realistically without z-fighting
+    const dy = ((k % 17) / 17 - 0.5) * 0.008;
+    chordPositions[base + 0] = p0.x; chordPositions[base + 1] = p0.y + dy; chordPositions[base + 2] = p0.z;
+    chordPositions[base + 3] = p1.x; chordPositions[base + 4] = p1.y + dy; chordPositions[base + 5] = p1.z;
+  }
+
+  const wovenGeo = new THREE.BufferGeometry();
+  wovenGeo.setAttribute('position', new THREE.BufferAttribute(chordPositions, 3));
+  const initCount = Math.min(maxLines, Math.max(0, scfg.initialLines ?? 100));
+  wovenGeo.setDrawRange(0, initCount * 2);
+
+  const wovenMat = new THREE.LineBasicMaterial({
+    color: 0x101116,
+    transparent: true,
+    opacity: 0.44,
+    depthWrite: false,
+  });
+  const wovenLines = new THREE.LineSegments(wovenGeo, wovenMat);
+  wovenLines.renderOrder = 2;
+
+  const wovenGroup = new THREE.Group();
+  wovenGroup.position.copy(basePivot);
+  wovenGroup.add(wovenLines);
+
+  // Subtle glowing white ring/dot marking the current active nail being wrapped
+  const markerGeo = new THREE.SphereGeometry(0.016, 12, 12);
+  const markerMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const pinMarker = new THREE.Mesh(markerGeo, markerMat);
+  pinMarker.position.copy(pinLocalPos[pins[initCount] % pinCount]);
+  wovenGroup.add(pinMarker);
+
+  scene.add(wovenGroup);
+
+  // Live taut thread: Pulley -> BIC Top -> BIC Tip -> Current Last Pin on rotating board
+  const livePos = new Float32Array(4 * 3);
+  const liveGeo = new THREE.BufferGeometry();
+  liveGeo.setAttribute('position', new THREE.BufferAttribute(livePos, 3));
+  const liveMat = new THREE.LineBasicMaterial({
+    color: 0xd0d8e6,
+    transparent: true,
+    opacity: 0.88,
+  });
+  const liveThread = new THREE.Line(liveGeo, liveMat);
+  liveThread.frustumCulled = false;
+  liveThread.renderOrder = 6;
+  scene.add(liveThread);
+
+  const stepRad = (Math.PI * 2) / pinCount;
+  const headAngle = scfg.headAngleRad ?? Math.PI;
+  const pinToTheta = (p) => ((p % pinCount) / pinCount) * Math.PI * 2 - headAngle;
+
+  const startTheta = pinToTheta(pins[initCount]);
+  const sIn = scfg.servoAngleIn ?? 0.46;
+  const sOut = scfg.servoAngleOut ?? -0.04;
+
+  stringSim = {
+    cfg: scfg,
+    pins,
+    pinCount,
+    maxLines,
+    basePivot,
+    boardNodes,
+    pinionNode,
+    leverNode,
+    pinLocalPos,
+    wovenGroup,
+    wovenGeo,
+    pinMarker,
+    liveThread,
+    liveGeo,
+    pulleyWorld: new THREE.Vector3(...(scfg.pulleyWorld || [0, 0.3, 0])),
+    bicTipLocal: new THREE.Vector3(...(scfg.bicTipLocal || [0, -0.16, 0])),
+    bicTopLocal: new THREE.Vector3(...(scfg.bicTopLocal || [0, 0.06, 0])),
+    playing: scfg.autoStart !== false,
+    speeds: [1, 5, 25],
+    speedIdx: 1, // default 5x: super crisp & lively!
+    lineIdx: initCount,
+    theta: startTheta,
+    targetTheta: startTheta,
+    servoAngle: sIn,
+    servoIn: sIn,
+    servoOut: sOut,
+    stepRad,
+    pinToTheta,
+    phase: 'ROTATE_TO_PRE', // ROTATE_TO_PRE -> SERVO_OUT -> WRAP_STEP -> SERVO_IN
+    phaseTimer: 0,
+    fastAccum: 0,
+  };
+
+  // Prepare first move
+  prepareNextSimTarget();
+  applySimTransforms();
+  updateSimHUD();
+
+  if (!HIDE_UI && els.ctrlSim) {
+    els.ctrlSim.classList.remove('hidden');
+  }
+  if (els.btnSimPlay) {
+    els.btnSimPlay.addEventListener('click', () => {
+      if (!stringSim) return;
+      if (stringSim.lineIdx >= stringSim.maxLines) {
+        resetStringSim(0);
+        stringSim.playing = true;
+      } else {
+        stringSim.playing = !stringSim.playing;
+      }
+      updateSimHUD();
+    });
+  }
+  if (els.btnSimSpeed) {
+    els.btnSimSpeed.addEventListener('click', () => {
+      if (!stringSim) return;
+      stringSim.speedIdx = (stringSim.speedIdx + 1) % stringSim.speeds.length;
+      updateSimHUD();
+    });
+  }
+  if (els.btnSimReset) {
+    els.btnSimReset.addEventListener('click', () => {
+      if (!stringSim) return;
+      resetStringSim(0);
+      stringSim.playing = true;
+      updateSimHUD();
+    });
+  }
+}
+
+function shortestAngleDelta(fromRad, toRad) {
+  let d = (toRad - fromRad) % (Math.PI * 2);
+  if (d > Math.PI) d -= Math.PI * 2;
+  if (d < -Math.PI) d += Math.PI * 2;
+  return d;
+}
+
+function prepareNextSimTarget() {
+  if (!stringSim) return;
+  if (stringSim.lineIdx >= stringSim.maxLines) {
+    stringSim.playing = false;
+    stringSim.servoAngle = stringSim.servoIn;
+    updateSimHUD();
+    return;
+  }
+  const nextPin = stringSim.pins[stringSim.lineIdx + 1] % stringSim.pinCount;
+  const preTheta = stringSim.pinToTheta(nextPin) - stringSim.stepRad * 0.5;
+  const delta = shortestAngleDelta(stringSim.theta, preTheta);
+  stringSim.targetTheta = stringSim.theta + delta;
+  stringSim.phase = 'ROTATE_TO_PRE';
+  stringSim.phaseTimer = 0;
+}
+
+function resetStringSim(startLines = 0) {
+  if (!stringSim) return;
+  stringSim.lineIdx = Math.min(stringSim.maxLines, Math.max(0, startLines));
+  stringSim.wovenGeo.setDrawRange(0, stringSim.lineIdx * 2);
+  stringSim.theta = stringSim.pinToTheta(stringSim.pins[stringSim.lineIdx]);
+  stringSim.servoAngle = stringSim.servoIn;
+  stringSim.fastAccum = 0;
+  prepareNextSimTarget();
+  applySimTransforms();
+  updateSimHUD();
+}
+
+function updateSimHUD() {
+  if (!stringSim) return;
+  if (els.btnSimPlay) {
+    const done = stringSim.lineIdx >= stringSim.maxLines;
+    els.btnSimPlay.textContent = stringSim.playing ? '⏸ PAUSA' : (done ? '▶ RIPETI' : '▶ SIMULA');
+    els.btnSimPlay.classList.toggle('active', stringSim.playing);
+  }
+  if (els.btnSimSpeed) {
+    els.btnSimSpeed.textContent = `${stringSim.speeds[stringSim.speedIdx]}×`;
+  }
+  if (els.simReadout) {
+    els.simReadout.textContent = `${String(stringSim.lineIdx).padStart(4, '0')}/${stringSim.maxLines}`;
+  }
+}
+
+function applySimTransforms() {
+  if (!stringSim) return;
+  const th = stringSim.theta;
+  for (const n of stringSim.boardNodes) {
+    n.rotation.y = th;
+  }
+  stringSim.wovenGroup.rotation.y = th;
+  if (stringSim.pinionNode) {
+    stringSim.pinionNode.rotation.y = -th * (stringSim.cfg.gearRatio || 3.0);
+  }
+  if (stringSim.leverNode) {
+    stringSim.leverNode.rotation.z = stringSim.servoAngle;
+    stringSim.leverNode.updateWorldMatrix(true, false);
+  }
+  stringSim.wovenGroup.updateWorldMatrix(true, false);
+
+  const curPin = stringSim.pins[Math.min(stringSim.lineIdx, stringSim.maxLines)] % stringSim.pinCount;
+  const lastLocal = stringSim.pinLocalPos[curPin];
+  stringSim.pinMarker.position.copy(lastLocal);
+
+  // Update live thread polyline: Pulley -> BIC Top -> BIC Tip -> Current Pin on rotating board
+  if (stringSim.leverNode) {
+    const p0 = stringSim.pulleyWorld;
+    const p1 = stringSim.bicTopLocal.clone().applyMatrix4(stringSim.leverNode.matrixWorld);
+    const p2 = stringSim.bicTipLocal.clone().applyMatrix4(stringSim.leverNode.matrixWorld);
+    const p3 = lastLocal.clone().applyMatrix4(stringSim.wovenGroup.matrixWorld);
+    const arr = stringSim.liveGeo.attributes.position.array;
+    arr[0] = p0.x; arr[1] = p0.y; arr[2] = p0.z;
+    arr[3] = p1.x; arr[4] = p1.y; arr[5] = p1.z;
+    arr[6] = p2.x; arr[7] = p2.y; arr[8] = p2.z;
+    arr[9] = p3.x; arr[10] = p3.y; arr[11] = p3.z;
+    stringSim.liveGeo.attributes.position.needsUpdate = true;
+  }
+}
+
+function stepStringArtSim(dt) {
+  if (!stringSim || !stringSim.playing || currentSlider > 0.03) return;
+  if (stringSim.lineIdx >= stringSim.maxLines) {
+    stringSim.playing = false;
+    updateSimHUD();
+    return;
+  }
+
+  const spd = stringSim.speeds[stringSim.speedIdx];
+
+  // At 25x turbo timelapse: spin wheel smoothly while weaving ~38 chords/sec + oscillating BIC!
+  if (spd >= 20) {
+    stringSim.fastAccum += dt * 38.0;
+    const add = Math.floor(stringSim.fastAccum);
+    if (add > 0) {
+      stringSim.fastAccum -= add;
+      stringSim.lineIdx = Math.min(stringSim.maxLines, stringSim.lineIdx + add);
+      stringSim.wovenGeo.setDrawRange(0, stringSim.lineIdx * 2);
+      const pNow = stringSim.pins[stringSim.lineIdx] % stringSim.pinCount;
+      const target = stringSim.pinToTheta(pNow);
+      const d = shortestAngleDelta(stringSim.theta, target);
+      stringSim.theta += d * 0.42;
+      // Fast servo flutter mimicking rapid BIC wrap
+      const osc = 0.5 + 0.5 * Math.sin(performance.now() * 0.038);
+      stringSim.servoAngle = stringSim.servoOut + (stringSim.servoIn - stringSim.servoOut) * osc;
+      updateSimHUD();
+      if (stringSim.lineIdx >= stringSim.maxLines) {
+        stringSim.playing = false;
+        stringSim.servoAngle = stringSim.servoIn;
+        updateSimHUD();
+      }
+    } else {
+      const pNow = stringSim.pins[stringSim.lineIdx] % stringSim.pinCount;
+      const d = shortestAngleDelta(stringSim.theta, stringSim.pinToTheta(pNow));
+      stringSim.theta += d * Math.min(1, dt * 14);
+    }
+    applySimTransforms();
+    return;
+  }
+
+  // Exact 4-phase physical GRBL-Servo cycle at 1x and 5x!
+  const rotSpeed = 3.2 * spd;     // rad/sec
+  const servoDur = 0.14 / spd;    // seconds for servo swing
+  const wrapDur = 0.12 / spd;     // seconds for 1-pin wrap step
+
+  if (stringSim.phase === 'ROTATE_TO_PRE') {
+    const diff = stringSim.targetTheta - stringSim.theta;
+    const step = rotSpeed * dt;
+    if (Math.abs(diff) <= step) {
+      stringSim.theta = stringSim.targetTheta;
+      stringSim.phase = 'SERVO_OUT';
+      stringSim.phaseTimer = 0;
+    } else {
+      stringSim.theta += Math.sign(diff) * step;
+    }
+  } else if (stringSim.phase === 'SERVO_OUT') {
+    stringSim.phaseTimer += dt;
+    const u = Math.min(1, stringSim.phaseTimer / servoDur);
+    stringSim.servoAngle = stringSim.servoIn + (stringSim.servoOut - stringSim.servoIn) * u;
+    if (u >= 1) {
+      stringSim.phase = 'WRAP_STEP';
+      stringSim.phaseTimer = 0;
+      stringSim.wrapStartTheta = stringSim.theta;
+    }
+  } else if (stringSim.phase === 'WRAP_STEP') {
+    stringSim.phaseTimer += dt;
+    const u = Math.min(1, stringSim.phaseTimer / wrapDur);
+    stringSim.theta = stringSim.wrapStartTheta + stringSim.stepRad * u;
+    if (u >= 1) {
+      // Commit this wrapped Einstein chord!
+      stringSim.lineIdx = Math.min(stringSim.maxLines, stringSim.lineIdx + 1);
+      stringSim.wovenGeo.setDrawRange(0, stringSim.lineIdx * 2);
+      updateSimHUD();
+      stringSim.phase = 'SERVO_IN';
+      stringSim.phaseTimer = 0;
+    }
+  } else if (stringSim.phase === 'SERVO_IN') {
+    stringSim.phaseTimer += dt;
+    const u = Math.min(1, stringSim.phaseTimer / servoDur);
+    stringSim.servoAngle = stringSim.servoOut + (stringSim.servoIn - stringSim.servoOut) * u;
+    if (u >= 1) {
+      prepareNextSimTarget();
+    }
+  }
+
+  applySimTransforms();
+}
+
 function animate() {
   animId = requestAnimationFrame(animate);
+  const now = performance.now();
+  const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+  lastFrameTime = now;
+
   if (Math.abs(currentSlider - targetSlider) > 0.0005) {
     currentSlider += (targetSlider - currentSlider) * 0.14;
     if (isSectionMode) {
@@ -813,6 +1180,7 @@ function animate() {
       applyExplode(currentSlider);
     }
   }
+  stepStringArtSim(dt);
   controls.update();
   renderer.render(scene, camera);
 }

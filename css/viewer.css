@@ -378,6 +378,14 @@ html, body {
   min-width: 34px;
   text-align: right;
 }
+.sim-readout {
+  min-width: 68px;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+.ctrl-sim {
+  gap: 6px;
+}
 
 /* ── 3-Position Relay Light Switch ── */
 .relay-label {

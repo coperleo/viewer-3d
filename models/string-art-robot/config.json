@@ -1,0 +1,179 @@
+{
+  "title": "String Art Robot — Einstein 1.500 Corde",
+  "subtitle": "Robot CNC GRBL-Servo con ingranaggi elicoidali 3:1, telaio 200 chiodi e cannuccia BIC",
+  "hints": "Ruota 360° · Simulazione live Einstein · Esploso · Raggi X · Clicca le parti",
+  "model": "model.glb",
+  "poster": "poster.webp",
+  "version": 1,
+  "accent": "#ffffff",
+  "exposure": 1.12,
+  "envIntensity": 0.72,
+  "studioLightScale": 1.05,
+  "gridY": -0.24111,
+  "copyright": "© Coperleo · Solo visione dimostrativa",
+  "camera": {
+    "fov": 36,
+    "position": [
+      -1.85,
+      1.75,
+      2.35
+    ],
+    "target": [
+      -0.08,
+      0.04,
+      0.0
+    ],
+    "minDistance": 0.75,
+    "maxDistance": 6.5
+  },
+  "stringArtSim": {
+    "pinsFile": "einstein_pins.json",
+    "pinCount": 200,
+    "gearRatio": 3.0,
+    "boardPivot": [
+      0.1881,
+      -0.02052,
+      0.04104
+    ],
+    "boardRotateNodes": [
+      "quadro_einstein",
+      "chiodi_corona",
+      "under_tavola",
+      "ingranaggio_corona_48"
+    ],
+    "pinionNode": "ingranaggio_pignone_16",
+    "leverNode": "leverismo_bic",
+    "nailRadius": 0.8037,
+    "nailWrapLocalY": 0.08379,
+    "headAngleRad": 3.141592653589793,
+    "servoAngleIn": 0.46,
+    "servoAngleOut": -0.04,
+    "bicTipLocal": [
+      0.0,
+      -0.16792,
+      0.00513
+    ],
+    "bicTopLocal": [
+      0.0,
+      0.0578,
+      0.00513
+    ],
+    "pulleyWorld": [
+      -0.46854,
+      0.30951,
+      -0.33858
+    ],
+    "autoStart": true,
+    "initialLines": 120
+  },
+  "parts": {
+    "base_struttura": {
+      "label": "Telaio in Betulla Taglio Laser (6,5 mm)",
+      "desc": "Struttura portante ad incastro tagliata al laser in multistrato di betulla da 6,5 mm: base a L, torre del servomotore, castelletto cuscinetto centrale e colonna del tendifilo.",
+      "explode": [
+        0.0,
+        -0.44,
+        0.0
+      ]
+    },
+    "motore_nema17": {
+      "label": "Motore Stepper NEMA 17 (Asse X)",
+      "desc": "Motore passo-passo bipolare 1,8° (200 step/giro) pilotato dal driver A4988 sulla CNC Shield V4. Trascina il pignone elicoidale Z=16 con rapporto 3:1: 1.358 giri per completare Einstein.",
+      "explode": [
+        0.0,
+        -0.88,
+        0.0
+      ]
+    },
+    "albero_cuscinetto": {
+      "label": "Albero Centrale & Cuscinetti 608",
+      "desc": "Perno centrale coassiale da 8 mm guidato da doppi cuscinetti a sfere nei supporti in legno cuscino_1 e cuscino_2 per annullare le oscillazioni radiali del grande disco rotante.",
+      "explode": [
+        0.0,
+        -0.68,
+        0.0
+      ]
+    },
+    "ingranaggio_pignone_16": {
+      "label": "Pignone Elicoidale PLA Blu (Z=16)",
+      "desc": "Ingranaggio elicoidale stampato in 3D in PLA blu (modulo 2,5 mm, elica 30°, diametro primitivo 40 mm). Ingrana con la corona Z=48 riducendo la velocità 3:1 e triplicando coppia e risoluzione.",
+      "explode": [
+        -0.32,
+        0.08,
+        0.0
+      ]
+    },
+    "ingranaggio_corona_48": {
+      "label": "Corona Elicoidale PLA Blu (Z=48)",
+      "desc": "Ruota dentata elicoidale principale (Z=48, modulo 2,5 mm, angolo d'elica 30°, Ø primitivo 120 mm, Ø esterno 125 mm). Il profilo elicoidale garantisce moto fluido e silenzioso.",
+      "explode": [
+        0.0,
+        0.08,
+        0.0
+      ]
+    },
+    "under_tavola": {
+      "label": "Piatto d'Incastro 'COPERLEO' (under_tavola)",
+      "desc": "Base rotante da 240×150 mm tagliata al laser con grafica COPERLEO incisa al centro e braccetti di centraggio per bloccare il grande quadro circolare da 48,5 cm.",
+      "explode": [
+        0.0,
+        0.34,
+        0.0
+      ]
+    },
+    "quadro_einstein": {
+      "label": "Telaio Circolare in Legno (Ø 485 mm)",
+      "desc": "Grande disco circolare in multistrato di betulla (quasi mezzo metro di diametro, sporgente ben oltre la base d'incastro). Ospita i 200 chiodi perimetrali su raggio 235 mm.",
+      "explode": [
+        0.0,
+        0.66,
+        0.0
+      ]
+    },
+    "chiodi_corona": {
+      "label": "Corona di 200 Chiodi (Passo 7,38 mm)",
+      "desc": "200 chiodini d'acciaio piantati a mano lungo la circonferenza da 470 mm dopo la marcatura laser con chiodi_v2.lbrn2 e la dima stampata in 3D, poi calibrati uno a uno con invio_2.py.",
+      "explode": [
+        0.0,
+        0.96,
+        0.0
+      ]
+    },
+    "supporto_servo": {
+      "label": "Staffa Regolabile Servomotore (PLA Blu)",
+      "desc": "Supporto stampato in 3D dotato di asole multiple per regolare finemente la distanza radiale tra la cannuccia BIC e la corona dei 200 chiodi.",
+      "explode": [
+        -0.48,
+        0.14,
+        0.0
+      ]
+    },
+    "servomotore_sg90": {
+      "label": "Servomotore SG90 (Pilotato via GRBL M3)",
+      "desc": "Micro-servo SG90 pilotato dal pin D11 (Spindle PWM) con firmware GRBL-Servo: M3 S160 porta la cannuccia dentro il cerchio dei chiodi, M3 S120 la spinge all'esterno per l'avvolgimento.",
+      "explode": [
+        -0.48,
+        0.56,
+        0.0
+      ]
+    },
+    "leverismo_bic": {
+      "label": "Leverismo & Cannuccia Penna BIC Cristal",
+      "desc": "Cuore dell'avvolgimento: una cannuccia ricavata da una penna BIC trasparente guidata dalle leve 3D del servo SG90. Il filo scorre al centro senza impigliarsi e scavalca ogni singolo chiodo.",
+      "explode": [
+        -0.12,
+        0.44,
+        -0.36
+      ]
+    },
+    "gruppo_mattatoio": {
+      "label": "Gruppo Tendifilo ('Mattatoio') & Rocchetto Nero",
+      "desc": "Braccio regolabile in altezza con puleggia di rinvio ('mattatoio') e bobina industriale di filo nero: mantiene costante la tensione del filo dal rocchetto fino all'ingresso della cannuccia BIC.",
+      "explode": [
+        -0.38,
+        0.34,
+        -0.45
+      ]
+    }
+  }
+}
