@@ -28,8 +28,16 @@
       "id": "CRT",
       "label": "Onda CRT + Anello Alexa",
       "meshes": [
-        "crt_waveform",
-        "echo_dot_ring"
+        {
+          "name": "crt_waveform",
+          "emissive": "#4cc8ff",
+          "intensity": 2.4
+        },
+        {
+          "name": "echo_dot_ring",
+          "emissive": "#38d8ff",
+          "intensity": 2.2
+        }
       ],
       "color": "#5cd8ff",
       "emissive": "#4cc8ff",
