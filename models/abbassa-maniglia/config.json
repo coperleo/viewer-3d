@@ -1,8 +1,8 @@
 {
   "slug": "abbassa-maniglia",
-  "version": 1,
-  "title": "Abbassa Maniglia Motorizzato 5V",
-  "subtitle": "Ingranaggi elicoidali 12:1 · Frizione ruota libera 180° · Relè di autoritenuta 5V",
+  "version": 2,
+  "title": "Domotic HandleBot — Abbassa Maniglia 5V",
+  "subtitle": "Ingranaggi elicoidali 12:1 · Frizione ruota libera 180° · 5 cuscinetti · Autoritenuta 5V",
   "hints": "Trascina per ruotare · Rotella per zoom · Usa Esploso e Raggi X · Clicca ogni componente",
   "accent": "#ffffff",
   "poster": "poster.webp",
@@ -132,8 +132,8 @@
         0.0,
         -0.18
       ],
-      "label": "Cuscinetti a Sfere di Recupero (30×42 · 8×16 · 5×16 mm)",
-      "desc": "Tre cuscinetti recuperati da materiali di scarto: il grande 30×42 mm sostiene la corona Z=80 riducendo gli attriti radiali, mentre i due Ø 16 mm guidano l'asse del rotore e il perno di manovella."
+      "label": "5 Cuscinetti a Sfere di Recupero (1×30×42 · 3×8×16 · 1×5×15 mm)",
+      "desc": "Cinque cuscinetti recuperati nelle loro sedi CAD reali: 1× 30×42 mm nella corona Z=80, 3× 8×16 mm (centro rotore, perno manovella e base ingranaggio intermedio) e 1× 5×15 mm in testa alla biella sotto il giunto maniglia."
     },
     "perni_pastelli_giotto": {
       "explode": [
