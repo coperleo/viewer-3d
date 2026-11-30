@@ -1,0 +1,193 @@
+{
+  "slug": "abbassa-maniglia",
+  "version": 1,
+  "title": "Abbassa Maniglia Motorizzato 5V",
+  "subtitle": "Ingranaggi elicoidali 12:1 · Frizione ruota libera 180° · Relè di autoritenuta 5V",
+  "hints": "Trascina per ruotare · Rotella per zoom · Usa Esploso e Raggi X · Clicca ogni componente",
+  "accent": "#ffffff",
+  "poster": "poster.webp",
+  "model": "model.glb",
+  "copyright": "© 2026 Vincenzo D'Ambrosio (Coperleo) · Solo visione dimostrativa",
+  "exposure": 1.12,
+  "envIntensity": 0.72,
+  "studioLightScale": 1.05,
+  "gridY": -1.417,
+  "camera": {
+    "position": [
+      1.05,
+      0.12,
+      4.15
+    ],
+    "target": [
+      -0.08,
+      -0.1,
+      0.04
+    ],
+    "fov": 34,
+    "minDistance": 0.75,
+    "maxDistance": 7.5
+  },
+  "xrayKeepOpaque": [
+    "motoriduttore_tt_5v",
+    "rele_autoritenuta_5v",
+    "finecorsa_levetta",
+    "cablaggio_5v",
+    "cuscinetti_sfere",
+    "frizione_ruota_libera"
+  ],
+  "parts": {
+    "piastra_base_legno": {
+      "explode": [
+        0.0,
+        0.0,
+        -0.78
+      ],
+      "label": "Piastra Base (Multistrato 6,5 mm Laser)",
+      "desc": "Base strutturale sagomata e tagliata al laser in multistrato di betulla da 6,5 mm, fissata alla porta tramite due viti nei fori superiore e inferiore."
+    },
+    "base_strutturale_3d": {
+      "explode": [
+        0.0,
+        0.0,
+        -0.5
+      ],
+      "label": "Telaio Strutturale 3D (Sede Cuscinetto + Staffa Motore)",
+      "desc": "Elemento stampato in 3D in PLA blu che integra il mozzo Ø 30 mm per il cuscinetto principale e il braccio inclinato a -15° per il fissaggio del motoriduttore TT."
+    },
+    "pignone_motore_z20": {
+      "explode": [
+        -0.42,
+        -0.18,
+        -0.22
+      ],
+      "label": "Pignone Motore Elicoidale (Z = 20 · β = 30°)",
+      "desc": "Ingranaggio elicoidale proprietario a 20 denti (modulo 1 mm, Ø primitivo 20 mm, angolo d'elica 30°, backlash 0,15 mm) con foro a doppio piatto calettato sull'albero del motoriduttore TT."
+    },
+    "ingranaggio_intermedio": {
+      "explode": [
+        -0.52,
+        0.08,
+        -0.02
+      ],
+      "label": "Ingranaggio Intermedio Composto (Z = 60 + Z = 20 · β = 30°)",
+      "desc": "Doppio ingranaggio elicoidale monolitico (Ø primitivo 60 mm + pignone coassiale Ø 20 mm) che realizza il primo stadio di riduzione 3:1 e trasmette il moto alla corona di uscita con rapporto totale 12:1."
+    },
+    "corona_uscita_z80": {
+      "explode": [
+        0.24,
+        0.0,
+        0.06
+      ],
+      "label": "Corona Elicoidale Principale (Z = 80 · β = 30°)",
+      "desc": "Ruota elicoidale di uscita da 80 denti (Ø esterno 82 mm, modulo 1 mm, elica destra 30°) montata su cuscinetto 30×42 mm, dotata di pista interna a battute contrapposte per la frizione a ruota libera."
+    },
+    "frizione_ruota_libera": {
+      "explode": [
+        0.24,
+        0.0,
+        0.34
+      ],
+      "label": "Frizione a Ruota Libera 180° (Coppia Trascinatori)",
+      "desc": "Due blocchetti fissati sotto il rotore che scorrono nell'asola anulare della corona Z=80: trascinano il rotore per abbassare la maniglia e lasciano ~180° di corsa libera per il ritorno a molla e l'apertura manuale della porta!"
+    },
+    "supporto_finecorsa_3d": {
+      "explode": [
+        0.42,
+        -0.34,
+        -0.22
+      ],
+      "label": "Torretta Supporto Finecorsa (3D)",
+      "desc": "Colonnetta stampata in 3D che porta il microinterruttore esattamente alla quota Z = 23 mm del disco rotore, inclinata a +13° per un ingaggio pulito della camma."
+    },
+    "rotore_legno": {
+      "explode": [
+        0.24,
+        0.0,
+        0.62
+      ],
+      "label": "Disco Rotore + Camma Finecorsa (Multistrato 6,5 mm)",
+      "desc": "Manovella circolare Ø 75 mm tagliata e incisa al laser (logo COPERLEO), con raggio di manovella 27,5 mm (corsa maniglia = 55 mm) e dente/camma sul bordo che aziona il finecorsa a fine giro."
+    },
+    "biella_legno": {
+      "explode": [
+        0.24,
+        0.22,
+        0.9
+      ],
+      "label": "Biella di Trazione Incisa π (Multistrato 6,5 mm)",
+      "desc": "Biella lunga 148,5 mm tagliata al laser con incisione delle cifre di Pi Greco (3,1415926535897936939), trasforma la rotazione del rotore in una trazione verticale di 55 mm sulla maniglia."
+    },
+    "giunto_maniglia_3d": {
+      "explode": [
+        0.24,
+        0.32,
+        1.12
+      ],
+      "label": "Giunto Lega-Maniglia (3D)",
+      "desc": "Tassello stampato in 3D inserito in cima alla biella per ancorarsi alla leva della maniglia senza forarla, scorrevole lungo la maniglia per tarare la corsa d'apertura."
+    },
+    "cuscinetti_sfere": {
+      "explode": [
+        0.0,
+        0.0,
+        -0.18
+      ],
+      "label": "Cuscinetti a Sfere di Recupero (30×42 · 8×16 · 5×16 mm)",
+      "desc": "Tre cuscinetti recuperati da materiali di scarto: il grande 30×42 mm sostiene la corona Z=80 riducendo gli attriti radiali, mentre i due Ø 16 mm guidano l'asse del rotore e il perno di manovella."
+    },
+    "perni_pastelli_giotto": {
+      "explode": [
+        -0.52,
+        0.22,
+        0.64
+      ],
+      "label": "Perni da Spezzoni di Pastelli \"Giotto\" & Viteria",
+      "desc": "Soluzione maker ingegnosa: spezzoni calibrati di pastelli Giotto riutilizzati come alberi e perni meccanici per l'ingranaggio intermedio e lo snodo biella-manovella, insieme alle viti M2/M3."
+    },
+    "motoriduttore_tt_5v": {
+      "explode": [
+        -0.44,
+        -0.36,
+        0.46
+      ],
+      "label": "Motoriduttore TT 5V DC (Giallo, Doppio Albero)",
+      "desc": "Classico motoriduttore DC 5V economico con riduttore interno in plastica, accoppiato al treno elicoidale esterno 12:1 per generare la coppia necessaria a vincere la molla della maniglia."
+    },
+    "rele_autoritenuta_5v": {
+      "explode": [
+        -0.44,
+        -0.66,
+        0.46
+      ],
+      "label": "Relè SPDT 5V — Circuito di Autoritenuta (SONGLE SRD-05VDC-SL-C)",
+      "desc": "Cuore della logica senza microcontrollore: a riposo alimenta il motore tramite COM→NC; alla chiusura del finecorsa scatta su NO, si autoalimenta in autoritenuta e toglie corrente al motore finché non si scollega e ricollega i 5V."
+    },
+    "finecorsa_levetta": {
+      "explode": [
+        0.42,
+        -0.34,
+        0.36
+      ],
+      "label": "Microinterruttore Finecorsa a Levetta (NA / NO)",
+      "desc": "Microswitch meccanico a levetta metallica cablato Normalmente Aperto: quando la camma del rotore lo preme a fine ciclo, eccita la bobina del relè fermando istantaneamente il motore."
+    },
+    "cablaggio_5v": {
+      "explode": [
+        -0.44,
+        -0.66,
+        0.88
+      ],
+      "label": "Cablaggio 5V & Fili di Autoritenuta",
+      "desc": "Cavo di alimentazione 5V proveniente dalla presa smart/domotica e cablaggio compatto tra relè Songle, motoriduttore TT e microinterruttore finecorsa."
+    },
+    "fascette_maniglia": {
+      "explode": [
+        0.24,
+        0.38,
+        1.32
+      ],
+      "label": "Fascette Incrociate sulla Maniglia",
+      "desc": "Due fascette da elettricista incrociate che vincolano il giunto 3D alla maniglia lasciandogli la necessaria libertà angolare durante il movimento di apertura."
+    }
+  }
+}
