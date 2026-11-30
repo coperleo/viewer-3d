@@ -1,0 +1,275 @@
+{
+  "slug": "penna-bic-gigante",
+  "version": 2,
+  "title": "Lampadario Penna BIC Gigante (70 cm)",
+  "subtitle": "Tubo Neon LED 60 cm · Acrilico Ø 40 mm · Sospensione a perno inclinabile",
+  "hints": "Trascina per ruotare · Rotella per zoom · Clicca sul neon o sui componenti per ispezionarli",
+  "accent": "#ffffff",
+  "poster": "poster.webp",
+  "model": "model.glb",
+  "copyright": "© 2026 Vincenzo D'Ambrosio (Coperleo) · Solo visione dimostrativa",
+  "exposure": 1.12,
+  "envIntensity": 0.65,
+  "studioLightScale": 0.76,
+  "gridY": -0.68,
+  "deskPlane": {
+    "radius": 2.6,
+    "color": "#0d1118",
+    "opacity": 0.85
+  },
+  "camera": {
+    "position": [
+      -0.32,
+      0.22,
+      2.68
+    ],
+    "target": [
+      -0.08,
+      0.02,
+      0.0
+    ],
+    "fov": 34,
+    "minDistance": 0.65,
+    "maxDistance": 6.0
+  },
+  "lightControl": "single",
+  "defaultLightState": 1,
+  "xrayKeepOpaque": [
+    "tubo_neon_led",
+    "morsetto_mammut",
+    "pressacavo_pg",
+    "cavi_interni",
+    "cavo_spiralato"
+  ],
+  "lights": [
+    {
+      "id": "NEON_CENTER",
+      "label": "Neon LED 60 cm (Centro)",
+      "meshes": [
+        {
+          "name": "tubo_neon_led",
+          "emissive": "#eef7ff",
+          "intensity": 2.75
+        }
+      ],
+      "color": "#e6f2ff",
+      "intensity": 3.0,
+      "distance": 3.6,
+      "decay": 1.5,
+      "position": [
+        0.1669,
+        -0.18,
+        0.0
+      ],
+      "explode": [
+        0.0,
+        -0.34,
+        0.0
+      ],
+      "halo": false,
+      "neonTube": {
+        "length": 1.1554,
+        "color": "#eaf5ff",
+        "count": 13,
+        "coreSize": 0.3,
+        "coreOpacity": 0.34,
+        "wideSize": 0.88,
+        "wideOpacity": 0.14
+      },
+      "floorPool": {
+        "x": 0.1669,
+        "y": -0.68,
+        "z": 0.0,
+        "sizeX": 2.45,
+        "sizeZ": 1.25,
+        "color": "#e8f4ff",
+        "opacity": 0.78
+      }
+    },
+    {
+      "id": "NEON_LEFT",
+      "label": "Neon LED 60 cm (Lato Cappuccio)",
+      "color": "#e8f3ff",
+      "intensity": 1.85,
+      "distance": 2.6,
+      "decay": 1.6,
+      "position": [
+        -0.2385,
+        -0.18,
+        0.0
+      ],
+      "explode": [
+        0.0,
+        -0.34,
+        0.0
+      ],
+      "halo": false
+    },
+    {
+      "id": "NEON_RIGHT",
+      "label": "Neon LED 60 cm (Lato Tappo)",
+      "color": "#e8f3ff",
+      "intensity": 1.85,
+      "distance": 2.6,
+      "decay": 1.6,
+      "position": [
+        0.5697,
+        -0.18,
+        0.0
+      ],
+      "explode": [
+        0.0,
+        -0.34,
+        0.0
+      ],
+      "halo": false
+    }
+  ],
+  "parts": {
+    "tubo_acrilico": {
+      "explode": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "label": "Tubo Esterno in Acrilico Trasparente (50 cm)",
+      "desc": "Cilindro in PMMA trasparente Ø 40 mm × 500 mm (spessore parete 2 mm): riproduce il fusto cristallino della classica penna a sfera e diffonde la luce del neon interno."
+    },
+    "tubo_neon_led": {
+      "explode": [
+        0.0,
+        -0.34,
+        0.0
+      ],
+      "label": "Tubo Neon LED T8 da 60 cm (Refill Luminoso)",
+      "desc": "Tubo neon LED da 60 cm che sostituisce il refill d'inchiostro centrale. Clicca direttamente sul neon o usa il selettore LUCE ON/OFF per accendere e spegnere il fascio luminoso.",
+      "toggleLight": true
+    },
+    "neon_tappi_g13": {
+      "explode": [
+        0.0,
+        -0.34,
+        0.0
+      ],
+      "label": "Tappi Terminali T8 & Pin G13",
+      "desc": "Terminali del tubo neon LED con contatti G13 in ottone: sul lato sinistro entrano nella morsettiera Mammut nascosta nel cappuccio."
+    },
+    "nastro_spessore": {
+      "explode": [
+        0.0,
+        -0.5,
+        0.0
+      ],
+      "label": "Spessoramento con Nastro Adesivo",
+      "desc": "Trucco costruttivo documentato su MakerWorld: qualche giro di nastro compensa le tolleranze tra tubi commerciali e pezzi stampati garantendo un incastro ad attrito solido."
+    },
+    "morsetto_mammut": {
+      "explode": [
+        -0.18,
+        -0.34,
+        0.0
+      ],
+      "label": "Morsettiera Bipolare Mammut",
+      "desc": "Morsetto isolato a 2 poli con viti in ottone collegato ai pin G13 del tubo neon, interamente occultato nella cavità del cappuccio."
+    },
+    "cavi_interni": {
+      "explode": [
+        -0.3,
+        -0.34,
+        0.0
+      ],
+      "label": "Cavetti Interni di Collegamento",
+      "desc": "Conduttori interni tra l'uscita del pressacavo PG e la morsettiera Mammut, protetti dentro il cono del cappuccio."
+    },
+    "pressacavo_pg": {
+      "explode": [
+        -0.44,
+        -0.34,
+        0.0
+      ],
+      "label": "Pressacavo PG Antistrappo",
+      "desc": "Bloccacavo in nylon montato sul cordone di alimentazione all'interno del cappuccio: assorbe eventuali trazioni evitando qualsiasi sforzo sui morsetti elettrici."
+    },
+    "cappuccio_penna": {
+      "explode": [
+        -0.56,
+        0.0,
+        0.0
+      ],
+      "label": "Cappuccio Conico Stampato in 3D",
+      "desc": "Cono anteriore della penna stampato in PLA con cavità interna per alloggiare pressacavo, Mammut ed estremità del tubo LED, più foro di uscita cavo in punta."
+    },
+    "clip_cappuccio": {
+      "explode": [
+        -0.56,
+        0.2,
+        0.0
+      ],
+      "label": "Clip del Cappuccio (Incollata)",
+      "desc": "Seconda metà del cappuccio stampata separatamente per evitare supporti invasivi e incollata definitivamente con cianoacrilato."
+    },
+    "cavo_spiralato": {
+      "explode": [
+        -0.94,
+        -0.06,
+        0.0
+      ],
+      "label": "Cavo Elettrico a Molla Spiralato",
+      "desc": "Cavo di alimentazione nero a spirale che esce dalla punta del cappuccio, donando un tratto grafico pop e industriale alla sospensione."
+    },
+    "tappo_posteriore": {
+      "explode": [
+        0.38,
+        0.0,
+        0.0
+      ],
+      "label": "Tappo Posteriore (Fondello)",
+      "desc": "Fondello cilindrico stampato in 3D a gradino: si innesta ad attrito nel tubo acrilico da 40 mm, centra il neon e offre l'aggancio per il filo di sospensione."
+    },
+    "fili_sospensione": {
+      "explode": [
+        0.0,
+        0.16,
+        0.0
+      ],
+      "label": "Filo Singolo Continuo in Nylon (Metodo A)",
+      "desc": "Lenza trasparente da pesca che collega tappo posteriore e cappuccio passando sopra il perno centrale: scorrendola si regola l'inclinazione della penna in qualunque momento."
+    },
+    "staffa_soffitto": {
+      "explode": [
+        0.0,
+        0.34,
+        0.0
+      ],
+      "label": "Staffa di Fissaggio a Soffitto",
+      "desc": "Supporto a soffitto con doppio canale guida-filo e sede centrale per il perno di regolazione, fissato con due viti e tasselli."
+    },
+    "viti_soffitto": {
+      "explode": [
+        0.0,
+        0.5,
+        0.0
+      ],
+      "label": "Viti di Ancoraggio a Soffitto",
+      "desc": "Coppia di viti svasate con tasselli per ancorare saldamente la staffa al soffitto."
+    },
+    "perno_regolazione": {
+      "explode": [
+        0.0,
+        0.34,
+        0.18
+      ],
+      "label": "Perno Centrale di Inclinazione",
+      "desc": "Perno cilindrico rotante attorno al quale si avvolge il filo continuo in nylon: ruotandolo si bilancia la penna o le si dà un'inclinazione creativa."
+    },
+    "ghiera_perno": {
+      "explode": [
+        0.0,
+        0.34,
+        0.32
+      ],
+      "label": "Ghiera di Chiusura Perno",
+      "desc": "Cappuccio di bloccaggio frontale del perno centrale che impedisce al filo in nylon di uscire dalla gola."
+    }
+  }
+}

@@ -92,6 +92,31 @@ function makeGlowTexture(warm = true) {
   return tex;
 }
 
+function makeGaussianGlowTexture(colorHex = '#e8f4ff') {
+  const size = 256;
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const ctx = c.getContext('2d');
+  const col = new THREE.Color(colorHex);
+  const r = Math.round(col.r * 255);
+  const g = Math.round(col.g * 255);
+  const b = Math.round(col.b * 255);
+  const gr = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+  // Smooth Gaussian-like falloff that reaches true zero well before edge (r=0.92)
+  gr.addColorStop(0.00, `rgba(255, 255, 255, 1.0)`);
+  gr.addColorStop(0.14, `rgba(${r}, ${g}, ${b}, 0.72)`);
+  gr.addColorStop(0.32, `rgba(${r}, ${g}, ${b}, 0.34)`);
+  gr.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, 0.11)`);
+  gr.addColorStop(0.78, `rgba(${r}, ${g}, ${b}, 0.025)`);
+  gr.addColorStop(0.94, `rgba(${r}, ${g}, ${b}, 0.0)`);
+  gr.addColorStop(1.00, `rgba(${r}, ${g}, ${b}, 0.0)`);
+  ctx.fillStyle = gr;
+  ctx.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function makeFloorPoolTexture(colorHex = '#fff3d1') {
   const size = 256;
   const c = document.createElement('canvas');
@@ -331,6 +356,11 @@ function loadModel() {
           // Clone material so each mesh is fully independent
           obj.material = obj.material.clone();
           const origMat = obj.material;
+          if (origMat.transparent && origMat.opacity < 0.88) {
+            origMat.depthWrite = false;
+            origMat.envMapIntensity = 1.5;
+            obj.renderOrder = 3;
+          }
           if (clippable && clipPlane) {
             origMat.side = THREE.DoubleSide;
             origMat.clippingPlanes = [clipPlane];
@@ -413,15 +443,80 @@ function loadModel() {
             halo = new THREE.Sprite(spriteMat);
             halo.position.copy(basePos);
             const hs = lcfg.haloScale || 0.46;
-            halo.scale.set(hs, hs, 1);
+            if (Array.isArray(hs)) {
+              halo.scale.set(hs[0], hs[1], 1);
+            } else {
+              halo.scale.set(hs, hs, 1);
+            }
             scene.add(halo);
+          }
+
+          // Optional volumetric linear neon tube glow (edge-free overlapping Gaussian sprites along the tube)
+          let neonGroup = null;
+          const neonMaterials = [];
+          if (lcfg.neonTube) {
+            const nt = lcfg.neonTube;
+            const len = nt.length || 1.15;
+            const nColor = nt.color || lcfg.color || '#eef7ff';
+            const gTex = makeGaussianGlowTexture(nColor);
+            neonGroup = new THREE.Group();
+            neonGroup.position.copy(basePos);
+
+            // Inner tight bright core sprites (11 overlapping along X)
+            const count = nt.count || 11;
+            const coreSize = nt.coreSize || 0.28;
+            const coreOp = nt.coreOpacity ?? 0.34;
+            const wideSize = nt.wideSize || 0.72;
+            const wideOp = nt.wideOpacity ?? 0.14;
+
+            for (let i = 0; i < count; i++) {
+              const u = count > 1 ? (i / (count - 1)) - 0.5 : 0;
+              const xOff = u * (len * 0.90);
+              const edgeFade = 1.0 - 0.18 * Math.pow(Math.abs(u * 2), 2.5);
+
+              // Tight bright inner halo
+              const mCore = new THREE.SpriteMaterial({
+                map: gTex,
+                color: new THREE.Color(nColor),
+                transparent: true,
+                opacity: 0,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
+              });
+              const sCore = new THREE.Sprite(mCore);
+              sCore.position.set(xOff, 0, 0);
+              sCore.scale.set(coreSize, coreSize, 1);
+              sCore.renderOrder = 5;
+              neonGroup.add(sCore);
+              neonMaterials.push({ mat: mCore, maxOpacity: coreOp * edgeFade });
+
+              // Wide soft atmospheric bloom radiating outside the acrylic tube
+              if (i % 2 === 0) {
+                const mWide = new THREE.SpriteMaterial({
+                  map: gTex,
+                  color: new THREE.Color(nColor),
+                  transparent: true,
+                  opacity: 0,
+                  blending: THREE.AdditiveBlending,
+                  depthWrite: false,
+                });
+                const sWide = new THREE.Sprite(mWide);
+                sWide.position.set(xOff, -0.02, 0);
+                sWide.scale.set(wideSize, wideSize * 0.92, 1);
+                sWide.renderOrder = 4;
+                neonGroup.add(sWide);
+                neonMaterials.push({ mat: mWide, maxOpacity: wideOp * edgeFade });
+              }
+            }
+
+            scene.add(neonGroup);
           }
 
           // Optional warm floor light pool projected onto the desk under the lamp
           let floorGlow = null;
           if (lcfg.floorPool) {
             const fp = lcfg.floorPool;
-            const poolGeo = new THREE.PlaneGeometry(fp.size || 1.35, fp.size || 1.35);
+            const poolGeo = new THREE.PlaneGeometry(fp.sizeX || fp.size || 1.35, fp.sizeZ || fp.size || 1.35);
             poolGeo.rotateX(-Math.PI / 2);
             const poolMat = new THREE.MeshBasicMaterial({
               map: makeFloorPoolTexture(fp.color || lcfg.color || '#fff1cf'),
@@ -453,7 +548,7 @@ function loadModel() {
             }
           }
 
-          lightRig.push({ cfg: lcfg, pointLight: pt, spotLight, spotTarget, haloSprite: halo, floorGlow, bulbMats, basePos, explodeVec });
+          lightRig.push({ cfg: lcfg, pointLight: pt, spotLight, spotTarget, haloSprite: halo, neonGroup, neonMaterials, floorGlow, bulbMats, basePos, explodeVec });
         });
 
         if (!HIDE_UI) {
@@ -506,6 +601,7 @@ function applyExplode(t) {
     const pos = l.basePos.clone().addScaledVector(l.explodeVec, t);
     l.pointLight.position.copy(pos);
     if (l.haloSprite) l.haloSprite.position.copy(pos);
+    if (l.neonGroup) l.neonGroup.position.copy(pos);
   }
   if (studioGrid) {
     const baseY = typeof config.gridY === 'number' ? config.gridY : -0.92;
@@ -538,6 +634,12 @@ function applyLightState(state) {
     if (l.haloSprite) {
       l.haloSprite.material.opacity = isOn ? (l.cfg.haloOpacity ?? 0.72) : 0.0;
       l.haloSprite.visible = isOn;
+    }
+    if (l.neonGroup) {
+      l.neonGroup.visible = isOn;
+      for (const nm of l.neonMaterials) {
+        nm.mat.opacity = isOn ? nm.maxOpacity : 0.0;
+      }
     }
     if (l.floorGlow) {
       l.floorGlow.material.opacity = isOn ? (l.cfg.floorPool?.opacity ?? 0.92) : 0.0;
