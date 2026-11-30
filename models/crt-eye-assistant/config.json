@@ -1,0 +1,252 @@
+{
+  "slug": "crt-eye-assistant",
+  "version": 2,
+  "title": "CRT Eye Assistant",
+  "subtitle": "Mini CRT 5,5\" oscilloscopio · Occhi animatronici 3D · Echo Dot hackerato + Raspberry Pi Pico",
+  "accent": "#ffffff",
+  "poster": "poster.webp",
+  "model": "model.glb",
+  "copyright": "© 2026 Vincenzo D'Ambrosio (Coperleo) · Solo visione dimostrativa (Eyemech base: Will Cogley CC BY-NC-SA 4.0)",
+  "gridY": -0.878,
+  "camera": {
+    "position": [
+      1.95,
+      0.68,
+      2.42
+    ],
+    "target": [
+      0.0,
+      0.06,
+      0.05
+    ],
+    "fov": 36
+  },
+  "lightControl": "single",
+  "defaultLightState": 1,
+  "lights": [
+    {
+      "id": "CRT",
+      "label": "Onda CRT + Anello Alexa",
+      "meshes": [
+        "crt_waveform",
+        "echo_dot_ring"
+      ],
+      "color": "#5cd8ff",
+      "emissive": "#4cc8ff",
+      "emissiveIntensity": 2.4,
+      "intensity": 1.6,
+      "distance": 2.2,
+      "halo": false,
+      "position": [
+        0.0,
+        0.0324,
+        0.8711
+      ],
+      "explode": [
+        0.0,
+        0.06,
+        1.18
+      ]
+    }
+  ],
+  "parts": {
+    "wood_base": {
+      "explode": [
+        0.0,
+        -1.12,
+        0.0
+      ],
+      "label": "Base Inferiore (Compensato Laser)",
+      "desc": "Piastra di base in compensato di betulla da 6,5 mm tagliata al laser da 5,5 W."
+    },
+    "brass_standoffs": {
+      "explode": [
+        0.0,
+        -0.74,
+        1.12
+      ],
+      "label": "Distanziali Esagonali in Ottone M3",
+      "desc": "5 distanziali M3 da 40 mm e viti che sostengono il piano 1 sopra la scheda CRT."
+    },
+    "crt_driver_pcb": {
+      "explode": [
+        0.0,
+        -0.84,
+        -1.32
+      ],
+      "label": "Scheda Driver CRT (BS5502ME)",
+      "desc": "Scheda originale del mini CRT 5,5\" con Flyback, dissipatore nero alettato + TO-220, jack RCA giallo/bianco e 3 trimmer."
+    },
+    "wood_piano1": {
+      "explode": [
+        0.0,
+        -0.34,
+        0.0
+      ],
+      "label": "Piano 1 (Supporto Tubo Catodico)",
+      "desc": "Ripiano tagliato al laser con scassi su misura ricavati via scanner 1:1 per Flyback, dissipatore e condensatori."
+    },
+    "wood_link13_left": {
+      "explode": [
+        -0.98,
+        0.02,
+        0.0
+      ],
+      "label": "Montante Curvo Sinistro (link13_1)",
+      "desc": "Spalla strutturale in compensato a incastro tra piano 1 e piano 3 con bordi tagliati al laser."
+    },
+    "wood_link13_right": {
+      "explode": [
+        0.98,
+        0.02,
+        0.0
+      ],
+      "label": "Montante Curvo Destro (link13_2)",
+      "desc": "Spalla strutturale destra in compensato tra piano 1 e piano 3 che incornicia il tubo catodico."
+    },
+    "wood_piano2": {
+      "explode": [
+        0.0,
+        0.06,
+        -1.16
+      ],
+      "label": "Piano 2 (Ripiano Raspberry Pi Pico)",
+      "desc": "Ripiano posteriore sospeso tra i montanti link23 dedicato al Raspberry Pi Pico e alla morsettiera."
+    },
+    "wood_link23_left": {
+      "explode": [
+        -0.98,
+        0.34,
+        -0.82
+      ],
+      "label": "Supporto Posteriore Sinistro (link23_1)",
+      "desc": "Giunto verticale posteriore sinistro a incastro tra piano 2 e piano 3."
+    },
+    "wood_link23_right": {
+      "explode": [
+        0.98,
+        0.34,
+        -0.82
+      ],
+      "label": "Supporto Posteriore Destro (link23_2)",
+      "desc": "Giunto verticale posteriore destro a incastro tra piano 2 e piano 3."
+    },
+    "crt_tube_glass": {
+      "explode": [
+        0.0,
+        0.04,
+        0.9
+      ],
+      "label": "Tubo Catodico CRT 5,5\" Inclinato",
+      "desc": "Tubo CRT inclinato verso l'alto con giogo in rame, fascetta metallica, filamento catodico acceso e neckboard verde rasente a piano 1."
+    },
+    "crt_waveform": {
+      "explode": [
+        0.0,
+        0.06,
+        1.18
+      ],
+      "label": "Onda Audio Oscilloscopio CRT",
+      "desc": "Traccia luminosa modulata inviando il segnale audio dell'altoparlante di Alexa sulla bobina di deflessione verticale."
+    },
+    "crt_hv_and_yoke_wires": {
+      "explode": [
+        -0.98,
+        -0.28,
+        0.76
+      ],
+      "label": "Cablaggio AT Flyback & Giogo CRT",
+      "desc": "Cavo rosso ad alta tensione con ventosa anodica, cavi giogo nello scasso di piano 1 e flat della neckboard."
+    },
+    "raspberry_pi_pico": {
+      "explode": [
+        -0.78,
+        0.36,
+        -1.52
+      ],
+      "label": "Raspberry Pi Pico + Millefori & Morsettiera",
+      "desc": "Microcontrollore RP2040 su piano 2 con morsettiera verde a 4 pin per i segnali di Alexa e controllo I2C verso il PCA9685."
+    },
+    "wood_piano3": {
+      "explode": [
+        0.0,
+        0.58,
+        0.0
+      ],
+      "label": "Piano 3 (Ponte Occhi & Echo Dot)",
+      "desc": "Ripiano superiore con fori M3 anteriori per il meccanismo occhi a sbalzo e foro centrale passacavi Ø6 mm."
+    },
+    "eyemech_frame": {
+      "explode": [
+        0.0,
+        1.0,
+        0.76
+      ],
+      "label": "Meccanismo Occhi 3D (Basic Eyemech)",
+      "desc": "Telaio PLA blu reale, leveraggi neri e perni M2 in ottone montati a sbalzo sopra il CRT (base Will Cogley CC BY-NC-SA 4.0)."
+    },
+    "eyemech_eyeballs": {
+      "explode": [
+        0.0,
+        1.04,
+        1.38
+      ],
+      "label": "Bulbi Oculari e Iridi Personalizzati",
+      "desc": "Coppia di bulbi bianchi e iridi scure rimodellati da Vincenzo per un'espressione più incisiva."
+    },
+    "eyemech_servos": {
+      "explode": [
+        -1.12,
+        1.08,
+        0.58
+      ],
+      "label": "6 Micro-Servomotori SG90",
+      "desc": "2 servi per movimento X/Y dei bulbi + 4 servi indipendenti per palpebre superiori e inferiori."
+    },
+    "pca9685_driver": {
+      "explode": [
+        0.96,
+        1.06,
+        0.24
+      ],
+      "label": "Driver Servo PCA9685 (16 ch I2C)",
+      "desc": "Montato verticalmente sul retro del blocco servi (con header 16×3 colorati e LED rosso) per pilotare tutti i 6 SG90."
+    },
+    "echo_dot_body": {
+      "explode": [
+        0.0,
+        1.28,
+        -0.92
+      ],
+      "label": "Amazon Echo Dot (3ª gen.) Modificato",
+      "desc": "Tessuto antracite, comandi superiori e porta posteriore da cui escono i 4 fili saldati su LED e altoparlante."
+    },
+    "echo_dot_ring": {
+      "explode": [
+        0.0,
+        1.38,
+        -0.92
+      ],
+      "label": "Anello LED di Stato Alexa",
+      "desc": "L'accensione del LED alla wake-word 'Alexa' genera la variazione di tensione letta dal Pico su GPIO 26."
+    },
+    "wires_alexa_hack": {
+      "explode": [
+        1.45,
+        0.64,
+        -1.24
+      ],
+      "label": "Fili Hack Echo Dot (LED + Altoparlante)",
+      "desc": "4 fili dalla porta posteriore dell'Echo Dot alla morsettiera su piano 2 (2 LED -> Pico GPIO 26, 2 audio -> bobina verticale CRT)."
+    },
+    "wires_servos_and_i2c": {
+      "explode": [
+        1.02,
+        0.96,
+        0.92
+      ],
+      "label": "Fascio Cavi Servi & Bus I2C",
+      "desc": "6 cavetti servo ad arco verso il PCA9685 + bus I2C/5V instradato esattamente nel foro centrale Ø6 mm di piano 3."
+    }
+  }
+}
