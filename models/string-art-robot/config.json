@@ -4,7 +4,7 @@
   "hints": "Ruota 360° · Simulazione live Einstein · Esploso · Raggi X · Clicca le parti",
   "model": "model.glb",
   "poster": "poster.webp",
-  "version": 1,
+  "version": 2,
   "accent": "#ffffff",
   "exposure": 1.12,
   "envIntensity": 0.72,
@@ -59,9 +59,9 @@
       0.00513
     ],
     "pulleyWorld": [
-      -0.46854,
-      0.30951,
-      -0.33858
+      -0.89946,
+      0.29686,
+      0.04617
     ],
     "autoStart": true,
     "initialLines": 120
@@ -167,12 +167,21 @@
       ]
     },
     "gruppo_mattatoio": {
-      "label": "Gruppo Tendifilo ('Mattatoio') & Rocchetto Nero",
-      "desc": "Braccio regolabile in altezza con puleggia di rinvio ('mattatoio') e bobina industriale di filo nero: mantiene costante la tensione del filo dal rocchetto fino all'ingresso della cannuccia BIC.",
+      "label": "Rullo Pressa-Fili ('Mattatoio')",
+      "desc": "Rotella su braccio regolabile in altezza posizionata a sfioro del disco di legno: schiaccia verso il basso le corde già stese impedendo alla cannuccia BIC di agganciare i fili precedenti.",
       "explode": [
-        -0.38,
-        0.34,
+        -0.28,
+        0.42,
         -0.45
+      ]
+    },
+    "rocchetto_filo": {
+      "label": "Rocchetto Filo Nero & Puleggia Guida Posteriore",
+      "desc": "Bobina di filo nero posizionata dietro la torre del servomotore: il filo risale sulla puleggia posteriore e scorre dritto, parallelamente al servomotore, fino all'ingresso superiore della cannuccia BIC.",
+      "explode": [
+        -0.78,
+        0.24,
+        0.0
       ]
     }
   }
