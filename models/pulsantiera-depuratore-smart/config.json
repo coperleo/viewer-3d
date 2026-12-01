@@ -1,6 +1,6 @@
 {
   "slug": "pulsantiera-depuratore-smart",
-  "version": 1,
+  "version": 2,
   "title": "Pulsantiera Depuratore Smart & Sonda Allagamento",
   "subtitle": "Scocca 45° con icone intarsiate · 6 pulsanti · RJ45 Cat5e · Sonda Arduino a filo pavimento",
   "hints": "Trascina per ruotare · Rotella per zoom · Esploso, Raggi X e LED ON/OFF · Clicca ogni componente",
@@ -18,7 +18,7 @@
     {
       "id": 1,
       "label": "LED Azzurro",
-      "pos": [
+      "position": [
         0.468,
         0.1951,
         0.1366
@@ -33,7 +33,7 @@
       "distance": 1.45,
       "decay": 2.0,
       "halo": true,
-      "haloSize": 0.24,
+      "haloScale": 0.24,
       "meshes": [
         {
           "name": "led_azzurro_stato",
