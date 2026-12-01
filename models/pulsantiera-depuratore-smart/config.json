@@ -1,0 +1,194 @@
+{
+  "slug": "pulsantiera-depuratore-smart",
+  "version": 1,
+  "title": "Pulsantiera Depuratore Smart & Sonda Allagamento",
+  "subtitle": "Scocca 45° con icone intarsiate · 6 pulsanti · RJ45 Cat5e · Sonda Arduino a filo pavimento",
+  "hints": "Trascina per ruotare · Rotella per zoom · Esploso, Raggi X e LED ON/OFF · Clicca ogni componente",
+  "accent": "#ffffff",
+  "poster": "poster.webp",
+  "model": "model.glb",
+  "copyright": "© 2026 Vincenzo D'Ambrosio (Coperleo) · Solo visione dimostrativa",
+  "exposure": 1.15,
+  "envIntensity": 0.78,
+  "studioLightScale": 1.08,
+  "gridY": -0.269,
+  "lightControl": "single",
+  "defaultLightState": 1,
+  "lights": [
+    {
+      "id": 1,
+      "label": "LED Azzurro",
+      "pos": [
+        0.468,
+        0.1951,
+        0.1366
+      ],
+      "explode": [
+        0.36,
+        0.96,
+        0.96
+      ],
+      "color": "#32a8ff",
+      "intensity": 1.65,
+      "distance": 1.45,
+      "decay": 2.0,
+      "halo": true,
+      "haloSize": 0.24,
+      "meshes": [
+        {
+          "name": "led_azzurro_stato",
+          "material": "led_blue",
+          "emissive": "#2ea8ff",
+          "intensity": 3.4
+        }
+      ]
+    }
+  ],
+  "camera": {
+    "position": [
+      0.35,
+      1.38,
+      2.35
+    ],
+    "target": [
+      0.1,
+      -0.02,
+      -0.02
+    ],
+    "fov": 34,
+    "minDistance": 0.65,
+    "maxDistance": 5.5
+  },
+  "xrayKeepOpaque": [
+    "icone_intarsiate_bianche",
+    "pulsanti_diretti_depuratore",
+    "pulsanti_smart_esp32",
+    "led_azzurro_stato",
+    "presa_rj45_pannello",
+    "cavo_ethernet_rj45",
+    "connettore_jst_diretti",
+    "cablaggio_interno_pulsantiera",
+    "pcb_sensore_allagamento",
+    "cavo_sensore_allagamento"
+  ],
+  "parts": {
+    "scocca_pulsantiera": {
+      "explode": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "label": "Scocca Ergonomica 45° (PLA Nero Stampato in 3D)",
+      "desc": "Corpo inclinato a 45° (130 × 55 × 55 mm) progettato in Fusion 360 per sostituire i tasti a membrana usurati del depuratore, con tasca laterale RJ45, apertura posteriore JST-XH e sedi da 7 mm per i sei pulsanti."
+    },
+    "icone_intarsiate_bianche": {
+      "explode": [
+        0.0,
+        0.54,
+        0.54
+      ],
+      "label": "19 Icone Intarsiate Multi-Colore (PLA Bianco)",
+      "desc": "Simboli stampati a filo della faccia inclinata (0,7 mm di spessore): tre bicchieri per i comandi diretti (ambiente, fredda naturale, fredda frizzante), cornice a pillola e icone Bicchiere / Borraccia / Bottiglia per le routine ESP32."
+    },
+    "pulsanti_diretti_depuratore": {
+      "explode": [
+        -0.18,
+        0.96,
+        0.96
+      ],
+      "label": "3 Pulsanti Diretti Depuratore (Neri · Comandi Hardware)",
+      "desc": "Tre pulsanti momentanei da pannello (Ø 7 mm) collegati direttamente in parallelo alle piste originali del depuratore tramite massa comune e 3 fili di segnale: garantiscono l'erogazione manuale anche a Wi-Fi spento."
+    },
+    "pulsanti_smart_esp32": {
+      "explode": [
+        0.14,
+        1.06,
+        1.06
+      ],
+      "label": "3 Pulsanti Routine Smart ESP32 (Rossi · Bicchiere / Borraccia / Bottiglia)",
+      "desc": "Collegati ai pin GPIO25, GPIO33 e GPIO32 (INPUT_PULLUP invertito) con filtro debounce 50 ms: 1 click eroga acqua naturale temporizzata, doppio click veloce (<0,5 s) eroga frizzante, pressione durante l'erogazione esegue Abort immediato."
+    },
+    "led_azzurro_stato": {
+      "explode": [
+        0.36,
+        0.96,
+        0.96
+      ],
+      "label": "LED Azzurro di Stato PWM — GPIO26 (Clicca per Accendere/Spegnere!)",
+      "desc": "LED blu da 5 mm pilotato in PWM (LEDC): si accende al 50% durante le routine di erogazione automatica e lampeggia in modalità strobo 100% ogni 50 ms in caso di allarme allagamento.",
+      "toggleLight": true
+    },
+    "presa_rj45_pannello": {
+      "explode": [
+        0.38,
+        0.06,
+        -0.04
+      ],
+      "label": "Presa Femmina RJ45 a Pannello (8 Poli)",
+      "desc": "Connettore di rete integrato sul fianco destro della pulsantiera per scollegare l'intera plancia dalla centralina con un solo gesto, sfruttando le 4 coppie intrecciate di un comune cavo Ethernet."
+    },
+    "cavo_ethernet_rj45": {
+      "explode": [
+        0.82,
+        0.06,
+        -0.22
+      ],
+      "label": "Spinotto 8P8C & Cavo Ethernet Cat5e Giallo",
+      "desc": "Un unico cavo di rete trasporta i segnali dei 3 pulsanti smart, il comando PWM del LED azzurro e la massa comune dalla pulsantiera sul top cucina fino alla cassetta Gewiss sotto il lavello."
+    },
+    "connettore_jst_diretti": {
+      "explode": [
+        0.0,
+        0.0,
+        -0.68
+      ],
+      "label": "Connettore JST-XH 4 Pin & Fascio Comandi Diretti",
+      "desc": "Connettore posteriore estraibile a 4 poli (GND nero + 3 segnali rosso/bianco/giallo) saldato direttamente sulla scheda tasti interna del depuratore in sostituzione della vecchia membrana consumata."
+    },
+    "cablaggio_interno_pulsantiera": {
+      "explode": [
+        0.0,
+        -0.58,
+        -0.05
+      ],
+      "label": "Cablaggio Interno Punto-Punto",
+      "desc": "Distribuzione interna della massa comune e dei segnali dai sei pulsanti a pannello e dal LED con resistore di limitazione verso la presa RJ45 laterale e il connettore JST-XH posteriore."
+    },
+    "custodia_sensore_allagamento": {
+      "explode": [
+        0.38,
+        0.0,
+        0.52
+      ],
+      "label": "Custodia Sensore Antiallagamento (allaga.3mf · 3D)",
+      "desc": "Guscio verticale stampato in 3D (26 × 7,7 × 20 mm) progettato per tenere la sonda perfettamente perpendicolare al pavimento con finestra inferiore aperta sul bordo delle piste sensibili."
+    },
+    "tappo_sensore_allagamento": {
+      "explode": [
+        0.38,
+        0.64,
+        0.52
+      ],
+      "label": "Tappo Superiore Passacavo (allaga.3mf · 3D)",
+      "desc": "Coperchietto di chiusura superiore con asola centrale dedicata all'uscita ordinata dei tre conduttori verso l'ingresso ADC GPIO35 della centralina."
+    },
+    "pcb_sensore_allagamento": {
+      "explode": [
+        0.38,
+        0.34,
+        0.52
+      ],
+      "label": "Sonda Antiallagamento Arduino Modificata (Tagliata a Filo Terra)",
+      "desc": "Classico sensore livello acqua Arduino accorciato nella parte inferiore affinché le 10 piste dorate interdigitate tocchino esattamente il pavimento: basta un velo d'acqua (soglia 0,15 V su ADC 11 dB) per far scattare il protocollo Defcon 1."
+    },
+    "cavo_sensore_allagamento": {
+      "explode": [
+        0.38,
+        0.92,
+        0.52
+      ],
+      "label": "Cavo Sonda 3 Poli (GND · 3,3V · Segnale ADC GPIO35)",
+      "desc": "Collegamento schermato/sigillato che porta la tensione analogica della sonda all'ESP32 (campionata ogni 500 ms con media mobile su 4 campioni anti-interferenze elettromagnetiche)."
+    }
+  }
+}
