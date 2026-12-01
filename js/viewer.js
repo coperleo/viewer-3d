@@ -53,6 +53,7 @@ const els = {
   sliderTilt: document.getElementById('slider-tilt'),
   tiltVal: document.getElementById('tilt-val'),
   ctrlHoist: document.getElementById('ctrl-hoist'),
+  hoistLabel: document.getElementById('hoist-label'),
   hoistPresets: document.getElementById('hoist-presets'),
   ctrlFan: document.getElementById('ctrl-fan'),
   btnFanPower: document.getElementById('btn-fan-power'),
@@ -1589,6 +1590,9 @@ function initHoistRig(hcfg) {
     defaultPresetIdx: defIdx,
     defaultDrop: defDrop,
     activePresetIdx: startIdx,
+    fromPresetIdx: startIdx,
+    toPresetIdx: startIdx,
+    moodBlend: 1.0,
     drop: startDrop,
     startDrop: startDrop,
     targetDrop: startDrop,
@@ -1598,6 +1602,9 @@ function initHoistRig(hcfg) {
     blinkPhase: 0,
   };
 
+  if (els.hoistLabel && hcfg.label) {
+    els.hoistLabel.textContent = hcfg.label;
+  }
   if (els.hoistPresets) {
     els.hoistPresets.innerHTML = presets.map((pr, idx) =>
       `<button type="button" class="hoist-btn" data-preset="${idx}" title="${pr.desc || pr.label}">${pr.shortLabel || pr.label}</button>`
@@ -1605,7 +1612,7 @@ function initHoistRig(hcfg) {
     els.hoistPresets.querySelectorAll('.hoist-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.dataset.preset, 10);
-        triggerHoistPreset(idx);
+        triggerHoistPreset(idx, true);
       });
     });
   }
@@ -1618,7 +1625,7 @@ function initHoistRig(hcfg) {
   }
 }
 
-function triggerHoistPreset(idx) {
+function triggerHoistPreset(idx, showCard = false) {
   if (!hoistRig) return;
   const pr = hoistRig.presets[idx];
   if (!pr) return;
@@ -1630,16 +1637,29 @@ function triggerHoistPreset(idx) {
     els.btnExplode.classList.remove('active');
     els.btnExplode.textContent = 'ESPLODI';
   }
+  // Automatically switch light ON when user triggers an Alexa routine preset!
+  if (isSingleLightMode && lightState === 0) {
+    applyLightState(1);
+  }
+  hoistRig.fromPresetIdx = hoistRig.activePresetIdx;
+  hoistRig.toPresetIdx = idx;
   hoistRig.activePresetIdx = idx;
   hoistRig.startDrop = hoistRig.drop;
   hoistRig.targetDrop = pr.drop ?? 0;
   const delta = Math.abs(hoistRig.targetDrop - hoistRig.startDrop);
-  // Fast, snappy ~1.85s full travel (scales down smoothly for half-travel!)
-  hoistRig.animDur = Math.max(0.55, hoistRig.durationSec * Math.max(0.55, delta));
+  // Fast, snappy ~1.85s full travel (or quick 0.7s color crossfade if same height!)
+  hoistRig.animDur = Math.max(0.65, hoistRig.durationSec * Math.max(0.58, delta));
   hoistRig.animElapsed = 0;
-  hoistRig.animating = delta > 0.002;
+  hoistRig.moodBlend = 0.0;
+  hoistRig.animating = (delta > 0.002) || (hoistRig.fromPresetIdx !== hoistRig.toPresetIdx);
   updateHoistHUD();
+  if (showCard && pr.desc && els.partBox) {
+    els.partName.textContent = pr.label || pr.shortLabel;
+    els.partDesc.textContent = pr.desc;
+    els.partBox.classList.remove('hidden');
+  }
   if (!hoistRig.animating) {
+    hoistRig.moodBlend = 1.0;
     applyHoistDrop(hoistRig.targetDrop, false);
   }
 }
@@ -1653,19 +1673,20 @@ function updateHoistHUD() {
 
 function updateHoistLightMood() {
   if (!hoistRig) return;
-  const d = hoistRig.drop;
-  const pHigh = hoistRig.presets[0];
-  const pLow = hoistRig.presets[hoistRig.presets.length - 1];
-  const colHigh = new THREE.Color(pHigh?.lightColor || '#ffd9a8');
-  const colLow = new THREE.Color(pLow?.lightColor || '#eef4ff');
-  const emHigh = new THREE.Color(pHigh?.emissive || '#ffdfb0');
-  const emLow = new THREE.Color(pLow?.emissive || '#f4f7ff');
+  const pFrom = hoistRig.presets[hoistRig.fromPresetIdx] || hoistRig.presets[0];
+  const pTo = hoistRig.presets[hoistRig.toPresetIdx] || hoistRig.presets[hoistRig.activePresetIdx] || hoistRig.presets[0];
+  const b = Math.max(0, Math.min(1, hoistRig.moodBlend ?? 1.0));
 
-  const curCol = colHigh.clone().lerp(colLow, d);
-  const curEm = emHigh.clone().lerp(emLow, d);
-  const intScale = (pHigh?.intensityScale ?? 0.72) + ((pLow?.intensityScale ?? 1.18) - (pHigh?.intensityScale ?? 0.72)) * d;
-  const poolScale = (pHigh?.poolScale ?? 1.38) + ((pLow?.poolScale ?? 0.78) - (pHigh?.poolScale ?? 1.38)) * d;
-  const poolOp = (pHigh?.poolOpacity ?? 0.44) + ((pLow?.poolOpacity ?? 0.94) - (pHigh?.poolOpacity ?? 0.44)) * d;
+  const colA = new THREE.Color(pFrom?.lightColor || '#ffd08a');
+  const colB = new THREE.Color(pTo?.lightColor || '#dceeff');
+  const emA = new THREE.Color(pFrom?.emissive || '#ffd696');
+  const emB = new THREE.Color(pTo?.emissive || '#e4f2ff');
+
+  const curCol = colA.clone().lerp(colB, b);
+  const curEm = emA.clone().lerp(emB, b);
+  const intScale = (pFrom?.intensityScale ?? 0.70) + ((pTo?.intensityScale ?? 1.25) - (pFrom?.intensityScale ?? 0.70)) * b;
+  const poolScale = (pFrom?.poolScale ?? 1.40) + ((pTo?.poolScale ?? 0.75) - (pFrom?.poolScale ?? 1.40)) * b;
+  const poolOp = (pFrom?.poolOpacity ?? 0.42) + ((pTo?.poolOpacity ?? 0.96) - (pFrom?.poolOpacity ?? 0.42)) * b;
 
   lightRig.forEach((l, idx) => {
     if (!l.cfg.attachHoist) return;
@@ -1680,7 +1701,7 @@ function updateHoistLightMood() {
       l.neonGroup.visible = isOn;
       for (const nm of l.neonMaterials) {
         nm.mat.color.copy(curCol);
-        nm.mat.opacity = isOn ? nm.maxOpacity * Math.min(1.25, intScale) : 0.0;
+        nm.mat.opacity = isOn ? nm.maxOpacity * Math.min(1.4, intScale) : 0.0;
       }
     }
     if (l.floorGlow) {
@@ -1761,12 +1782,16 @@ function stepHoistRig(dt) {
   // Smooth easeInOutCubic
   const ease = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
   hoistRig.drop = hoistRig.startDrop + (hoistRig.targetDrop - hoistRig.startDrop) * ease;
+  hoistRig.moodBlend = ease;
+  const movingPhysically = Math.abs(hoistRig.targetDrop - hoistRig.startDrop) > 0.002;
   if (u >= 1.0) {
     hoistRig.drop = hoistRig.targetDrop;
+    hoistRig.moodBlend = 1.0;
+    hoistRig.fromPresetIdx = hoistRig.toPresetIdx;
     hoistRig.animating = false;
     applyHoistDrop(hoistRig.drop, false);
   } else {
-    applyHoistDrop(hoistRig.drop, true);
+    applyHoistDrop(hoistRig.drop, movingPhysically);
   }
 }
 

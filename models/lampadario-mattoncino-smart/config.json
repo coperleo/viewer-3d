@@ -1,9 +1,9 @@
 {
   "slug": "lampadario-mattoncino-smart",
-  "version": 2,
+  "version": 3,
   "title": "Lampadario Mattoncino Motorizzato Smart (Alexa)",
   "subtitle": "Sospensione motorizzata Pico W + 28BYJ-48 · Hub ESP32-C3 RGBW Hue · Proiezione piramidale 3D",
-  "hints": "Usa ALTA / MEDIA / BASSA per simulare le routine Alexa · Trascina per ruotare · ESPLODI o Raggi X",
+  "hints": "Clicca le Routine ALEXA (STANZA · RELAX · SCRIVANIA) per muovere l'argano e cambiare luce · ESPLODI o Raggi X",
   "accent": "#ffffff",
   "poster": "poster.webp",
   "model": "model.glb",
@@ -45,45 +45,46 @@
     "cavo_trecciato_led"
   ],
   "hoistRig": {
+    "label": "ALEXA",
     "travelY": 0.72,
     "durationSec": 1.85,
     "defaultPreset": 0,
     "presets": [
       {
-        "id": "alta",
-        "label": "ALTA · STANZA",
-        "shortLabel": "ALTA",
+        "id": "stanza",
+        "label": "Routine Alexa: «Illumina la stanza»",
+        "shortLabel": "STANZA",
         "drop": 0.0,
-        "lightColor": "#ffd9a8",
-        "emissive": "#ffdfb0",
+        "lightColor": "#ffbe6b",
+        "emissive": "#ffc87a",
+        "intensityScale": 0.62,
+        "poolScale": 1.45,
+        "poolOpacity": 0.42,
+        "desc": "«Alexa, illumina la stanza» → Pico W («Gru») sale a quota ALTA verso il soffitto; ESP32-C3 attenua la striscia su luce calda soffusa (canale Bianco Caldo + pizzico di Rosso) per illuminare l'intera stanza."
+      },
+      {
+        "id": "relax",
+        "label": "Routine Alexa: «Modalità relax»",
+        "shortLabel": "RELAX",
+        "drop": 0.45,
+        "lightColor": "#ff8e4d",
+        "emissive": "#ff9858",
         "intensityScale": 0.72,
-        "poolScale": 1.38,
-        "poolOpacity": 0.44,
-        "desc": "Routine Alexa «Illumina la stanza»: plafoniera alta vicino al soffitto, luce più calda e diffusa."
+        "poolScale": 1.15,
+        "poolOpacity": 0.56,
+        "desc": "«Alexa, modalità relax» → Quota intermedia (45%) con miscela calda ambra-rossa pilotando i MOSFET Bianco Caldo + Rosso per atmosfera serale."
       },
       {
-        "id": "media",
-        "label": "MEDIA",
-        "shortLabel": "MEDIA",
-        "drop": 0.5,
-        "lightColor": "#ffe9c8",
-        "emissive": "#ffedd0",
-        "intensityScale": 0.9,
-        "poolScale": 1.1,
-        "poolOpacity": 0.66,
-        "desc": "Altezza intermedia bilanciata (50% corsa argano)."
-      },
-      {
-        "id": "bassa",
-        "label": "BASSA · SCRIVANIA",
-        "shortLabel": "BASSA",
+        "id": "scrivania",
+        "label": "Routine Alexa: «Focalizza sulla scrivania»",
+        "shortLabel": "SCRIVANIA",
         "drop": 1.0,
-        "lightColor": "#eef4ff",
-        "emissive": "#f4f7ff",
-        "intensityScale": 1.18,
-        "poolScale": 0.78,
-        "poolOpacity": 0.94,
-        "desc": "Routine Alexa «Focalizza sulla scrivania»: scende al minimo con piena potenza e componente blu aggiunta."
+        "lightColor": "#d2e9ff",
+        "emissive": "#e2f2ff",
+        "intensityScale": 1.38,
+        "poolScale": 0.74,
+        "poolOpacity": 0.96,
+        "desc": "«Alexa, focalizza sulla scrivania» → Pico W («Gru») scende al minimo fin sopra il banco; ESP32-C3 porta il Bianco al 100% e aggiunge il canale Blu per una luce fredda nitida ad alta potenza sulla scrivania."
       }
     ],
     "movingNodes": [
