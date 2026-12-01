@@ -1,8 +1,8 @@
 {
   "slug": "lampadario-mattoncino-smart",
-  "version": 3,
+  "version": 4,
   "title": "Lampadario Mattoncino Motorizzato Smart (Alexa)",
-  "subtitle": "Sospensione motorizzata Pico W + 28BYJ-48 · Hub ESP32-C3 RGBW Hue · Proiezione piramidale 3D",
+  "subtitle": "Argano motorizzato Pico W + 28BYJ-48 · Hub ESP32-C3 con WLED RGBW · Proiezione piramidale 3D",
   "hints": "Clicca le Routine ALEXA (STANZA · RELAX · SCRIVANIA) per muovere l'argano e cambiare luce · ESPLODI o Raggi X",
   "accent": "#ffffff",
   "poster": "poster.webp",
@@ -60,7 +60,7 @@
         "intensityScale": 0.62,
         "poolScale": 1.45,
         "poolOpacity": 0.42,
-        "desc": "«Alexa, illumina la stanza» → Pico W («Gru») sale a quota ALTA verso il soffitto; ESP32-C3 attenua la striscia su luce calda soffusa (canale Bianco Caldo + pizzico di Rosso) per illuminare l'intera stanza."
+        "desc": "«Alexa, illumina la stanza» → Pico W («Gru») sale a quota ALTA verso il soffitto; ESP32-C3 con WLED attenua la striscia su luce calda soffusa (canale Bianco Caldo + pizzico di Rosso) per illuminare l'intera stanza."
       },
       {
         "id": "relax",
@@ -72,7 +72,7 @@
         "intensityScale": 0.72,
         "poolScale": 1.15,
         "poolOpacity": 0.56,
-        "desc": "«Alexa, modalità relax» → Quota intermedia (45%) con miscela calda ambra-rossa pilotando i MOSFET Bianco Caldo + Rosso per atmosfera serale."
+        "desc": "«Alexa, modalità relax» → Quota intermedia (45%) con WLED impostato su miscela calda ambra-rossa (MOSFET Bianco Caldo + Rosso) per atmosfera serale."
       },
       {
         "id": "scrivania",
@@ -84,7 +84,7 @@
         "intensityScale": 1.38,
         "poolScale": 0.74,
         "poolOpacity": 0.96,
-        "desc": "«Alexa, focalizza sulla scrivania» → Pico W («Gru») scende al minimo fin sopra il banco; ESP32-C3 porta il Bianco al 100% e aggiunge il canale Blu per una luce fredda nitida ad alta potenza sulla scrivania."
+        "desc": "«Alexa, focalizza sulla scrivania» → Pico W («Gru») scende al minimo fin sopra il banco; ESP32-C3 con WLED porta il Bianco al 100% e aggiunge il canale Blu per una luce fredda nitida ad alta potenza sulla scrivania."
       }
     ],
     "movingNodes": [
@@ -324,8 +324,8 @@
         0.06,
         0.0
       ],
-      "label": "Elettronica Hub: ESP32-C3 + 3 MOSFET + Buck 12V→5V",
-      "desc": "Unità di controllo luce riconosciuta da Alexa come lampadina Philips Hue: l'ESP32-C3 alimentato a 5V dal DC-DC buck regola via PWM i 3 MOSFET di potenza sui canali Bianco Caldo, Rosso e Blu della striscia 12V."
+      "label": "Elettronica Hub: ESP32-C3 (WLED) + 3 MOSFET + Buck 12V→5V",
+      "desc": "Unità di controllo luce basata sul firmware WLED su ESP32-C3 (con emulazione Alexa/Philips Hue integrata): alimentata a 5V dal DC-DC buck, pilota in PWM i 3 MOSFET sui canali Bianco Caldo, Rosso e Blu della striscia 12V."
     },
     "soffitto_base": {
       "explode": [
