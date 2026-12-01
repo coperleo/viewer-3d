@@ -1,6 +1,6 @@
 {
   "slug": "lampada-mattoncino-lego",
-  "version": 2,
+  "version": 3,
   "title": "Lampada da Scrivania Mattoncino 2×4 (Scala 10×)",
   "subtitle": "Footprint luminosa a strisce LED 5V (2–3 W) · Testa basculante 360° su bulloni M20",
   "hints": "Trascina per ruotare · Usa BASCULA per inclinare la luce · ESPLODI o Raggi X per vedere LED e cavi 5V",
@@ -60,7 +60,7 @@
     "defaultAngleDeg": -42,
     "minDeg": -180,
     "maxDeg": 180,
-    "autoPlay": true,
+    "autoPlay": false,
     "sweepMinDeg": -138,
     "sweepMaxDeg": 58,
     "sweepPeriodSec": 11.5,
