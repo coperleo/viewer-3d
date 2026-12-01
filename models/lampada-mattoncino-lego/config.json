@@ -1,0 +1,245 @@
+{
+  "slug": "lampada-mattoncino-lego",
+  "version": 1,
+  "title": "Lampada da Scrivania Mattoncino 2×4 (Scala 10×)",
+  "subtitle": "Footprint luminosa a strisce LED 5V (2–3 W) · Testa basculante 360° su bulloni M20",
+  "hints": "Trascina per ruotare · Usa BASCULA per inclinare la luce · ESPLODI o Raggi X per vedere LED e cavi 5V",
+  "accent": "#ffffff",
+  "poster": "poster.webp",
+  "model": "model.glb",
+  "copyright": "© 2026 Vincenzo D'Ambrosio (Coperleo) · Solo visione dimostrativa",
+  "exposure": 1.16,
+  "envIntensity": 0.92,
+  "studioLightScale": 0.96,
+  "gridY": -0.58,
+  "deskPlane": {
+    "radius": 2.4,
+    "color": "#10141c",
+    "opacity": 0.92
+  },
+  "camera": {
+    "position": [
+      1.58,
+      0.42,
+      2.38
+    ],
+    "target": [
+      0.0,
+      -0.06,
+      0.0
+    ],
+    "fov": 34,
+    "minDistance": 0.75,
+    "maxDistance": 5.8
+  },
+  "lightControl": "single",
+  "defaultLightState": 1,
+  "xrayKeepOpaque": [
+    "strisce_led_5v",
+    "cablaggio_5v",
+    "diffusore_perimetro",
+    "diffusori_anelli"
+  ],
+  "tiltRig": {
+    "pivot": [
+      0.0,
+      0.221,
+      0.0
+    ],
+    "axis": "x",
+    "nodes": [
+      "mattoncino_corpo",
+      "mattoncino_coperchio",
+      "diffusore_perimetro",
+      "diffusori_anelli",
+      "strisce_led_5v",
+      "cablaggio_5v",
+      "dado_sx",
+      "dado_dx"
+    ],
+    "defaultAngleDeg": -42,
+    "minDeg": -180,
+    "maxDeg": 180,
+    "autoPlay": true,
+    "sweepMinDeg": -138,
+    "sweepMaxDeg": 58,
+    "sweepPeriodSec": 11.5,
+    "emitNormal": [
+      0,
+      -1,
+      0
+    ]
+  },
+  "lights": [
+    {
+      "id": "FOOTPRINT_MAIN",
+      "label": "Footprint LED 5V (Perimetro + 3 Anelli)",
+      "attachTilt": true,
+      "meshes": [
+        {
+          "name": "diffusore_perimetro",
+          "emissive": "#fff4d6",
+          "intensity": 2.65
+        },
+        {
+          "name": "diffusori_anelli",
+          "emissive": "#fff4d6",
+          "intensity": 2.75
+        },
+        {
+          "name": "strisce_led_5v",
+          "material": "led_smd_warm",
+          "emissive": "#ffe8a6",
+          "intensity": 3.4
+        }
+      ],
+      "color": "#fff1cc",
+      "intensity": 2.4,
+      "distance": 3.4,
+      "decay": 1.6,
+      "position": [
+        0.0,
+        -0.0059,
+        0.0
+      ],
+      "explode": [
+        0.0,
+        -0.46,
+        0.0
+      ],
+      "spotTarget": [
+        0.0,
+        -1.2059,
+        0.0
+      ],
+      "spotIntensity": 7.5,
+      "spotDistance": 4.2,
+      "spotAngle": 1.05,
+      "spotPenumbra": 0.78,
+      "spotDecay": 1.25,
+      "halo": false,
+      "neonTube": {
+        "length": 1.22,
+        "color": "#fff3d0",
+        "count": 9,
+        "coreSize": 0.34,
+        "coreOpacity": 0.2,
+        "wideSize": 0.85,
+        "wideOpacity": 0.09
+      },
+      "floorPool": {
+        "x": 0.0,
+        "y": -0.58,
+        "z": 0.0,
+        "sizeX": 2.15,
+        "sizeZ": 1.45,
+        "color": "#fff0c8",
+        "opacity": 0.8
+      }
+    }
+  ],
+  "parts": {
+    "supporto_base": {
+      "explode": [
+        0.0,
+        -0.84,
+        0.0
+      ],
+      "label": "Supporto Basculante da Scrivania",
+      "desc": "Base stampata in 3D in PLA nero opaco con due bracci laterali forati Ø 20 mm e traversa inferiore ribassata: garantisce luce libera sufficiente per far ruotare il mattoncino a 360°."
+    },
+    "bullone_sx": {
+      "explode": [
+        -0.48,
+        0.0,
+        0.0
+      ],
+      "label": "Bullone Godronato Sinistro (M20)",
+      "desc": "Bullone filettato con testa cilindrica godronata stampato in 3D in PLA nero (scala 2×): funge da perno di rotazione sinistro e si regola comodamente a mano per tarare la frizione basculante."
+    },
+    "bullone_dx": {
+      "explode": [
+        0.48,
+        0.0,
+        0.0
+      ],
+      "label": "Bullone Godronato Destro (M20)",
+      "desc": "Bullone gemello godronato in PLA nero coassiale al perno sinistro: insieme definiscono l'asse basculante orizzontale su cui orientare il fascio luminoso in ogni direzione."
+    },
+    "dado_sx": {
+      "explode": [
+        -0.22,
+        0.0,
+        0.0
+      ],
+      "label": "Dado Godronato Interno Sinistro",
+      "desc": "Dado cilindrico godronato stampato in 3D e alloggiato nella cavità interna sinistra del mattoncino: blocca il bullone permettendo di dosare con precisione l'attrito della cerniera."
+    },
+    "dado_dx": {
+      "explode": [
+        0.22,
+        0.0,
+        0.0
+      ],
+      "label": "Dado Godronato Interno Destro",
+      "desc": "Dado gemello godronato nella cavità destra, con margine libero rispetto al terzo tubo cilindrico centrale."
+    },
+    "mattoncino_corpo": {
+      "explode": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "label": "Corpo Mattoncino 2×4 (Scala 10× · 318×158 mm)",
+      "desc": "Corpo principale del mattoncino gigante in scala 10× stampato in PLA nero. Sulla faccia inferiore (footprint) ospita la gola perimetrale e i 3 tubi d'incastro scavati ad anello per alloggiare le strisce LED; superiormente è tagliato con canalina passacavi integrata."
+    },
+    "mattoncino_coperchio": {
+      "explode": [
+        0.0,
+        0.62,
+        0.0
+      ],
+      "label": "Coperchio Superiore a 8 Stud",
+      "desc": "Metà superiore del mattoncino separata appositamente in stampa 3D: una volta richiusa sopra la canalina del corpo principale, racchiude e nasconde completamente tutte le saldature e i fili dell'impianto 5V."
+    },
+    "cablaggio_5v": {
+      "explode": [
+        0.0,
+        0.4,
+        0.0
+      ],
+      "label": "Cablaggio Interno 5V & Guaine Termorestringenti",
+      "desc": "Impianto elettrico a 5 V (consumo 2–3 W): fili rosso/arancione (+5 V) e nero (GND) saldati ai capi delle strisce LED, protetti con guaina termorestringente e fatti scorrere nella cava centrale interna fino al cavo di alimentazione uscente."
+    },
+    "strisce_led_5v": {
+      "explode": [
+        0.0,
+        -0.18,
+        0.0
+      ],
+      "label": "Strisce LED 5V Tagliate e Saldate (2–3 W)",
+      "desc": "Spezzoni di striscia LED SMD 2835 a 5 V tagliati su misura: un circuito rettangolare lungo il perimetro e tre anelli avvolti nelle gole circolari dei tubi centrali, collegati in parallelo per un consumo complessivo di soli 2–3 W.",
+      "toggleLight": true
+    },
+    "diffusore_perimetro": {
+      "explode": [
+        0.0,
+        -0.32,
+        0.0
+      ],
+      "label": "Diffusore Perimetrale Opale (Footprint)",
+      "desc": "Cornice traslucida bianca stampata in 3D che chiude a filo il bordo inferiore del mattoncino e diffonde in modo uniforme la luce della striscia perimetrale. Clicca qui per accendere/spegnere la lampada!",
+      "toggleLight": true
+    },
+    "diffusori_anelli": {
+      "explode": [
+        0.0,
+        -0.46,
+        0.0
+      ],
+      "label": "3 Diffusori Circolari dei Tubi Centrali (O O O)",
+      "desc": "Tre anelli diffusori opali (plafox3) inseriti nei tre tubi d'accoppiamento inferiori: trasformano la geometria iconica della footprint del mattoncino nel segno luminoso distintivo della lampada. Clicca qui per accendere/spegnere!",
+      "toggleLight": true
+    }
+  }
+}

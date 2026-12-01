@@ -9,6 +9,7 @@ const AUTOLOAD = params.get('autoload') === '1';
 const INIT_EXPLODE = Math.max(0, Math.min(1, parseFloat(params.get('explode') || '0') || 0));
 const INIT_SECTION = params.has('section') ? Math.max(0, Math.min(1, parseFloat(params.get('section') || '0') || 0)) : null;
 const INIT_LIGHT = params.has('light') ? parseInt(params.get('light'), 10) : null;
+const INIT_TILT = params.has('tilt') ? parseFloat(params.get('tilt')) : null;
 const HIDE_UI = params.get('clean') === '1';
 const PARAM_CAM = params.get('cam') ? params.get('cam').split(',').map(Number) : null;
 const PARAM_TARGET = params.get('target') ? params.get('target').split(',').map(Number) : null;
@@ -46,6 +47,10 @@ const els = {
   btnSimSpeed: document.getElementById('btn-sim-speed'),
   simReadout: document.getElementById('sim-readout'),
   btnSimReset: document.getElementById('btn-sim-reset'),
+  ctrlTilt: document.getElementById('ctrl-tilt'),
+  btnTiltPlay: document.getElementById('btn-tilt-play'),
+  sliderTilt: document.getElementById('slider-tilt'),
+  tiltVal: document.getElementById('tilt-val'),
   partBox: document.getElementById('part-inspector'),
   partName: document.getElementById('part-name'),
   partDesc: document.getElementById('part-desc'),
@@ -75,6 +80,8 @@ const lightRig = [];    // { cfg, pointLight, spotLight, spotTarget, haloSprite,
 
 // Optional String Art live weaving simulator state
 let stringSim = null;
+// Optional Basculating / Pivoting Head Rig state (v2.3)
+let tiltRig = null;
 let lastFrameTime = performance.now();
 
 function makeGlowTexture(warm = true) {
@@ -547,8 +554,12 @@ function loadModel() {
             : (lcfg.mesh ? [{ name: lcfg.mesh, emissive: lcfg.emissive || '#ffcf70', intensity: lcfg.emissiveIntensity || 1.9 }] : []);
 
           for (const spec of meshSpecs) {
-            const rec = meshRecords.find((r) => r.partKey === spec.name || r.mesh.name === spec.name);
-            if (rec) {
+            const matches = meshRecords.filter((r) => {
+              const nameOk = !spec.name || r.partKey === spec.name || r.mesh.name === spec.name;
+              const matOk = !spec.material || (r.origMat && r.origMat.name === spec.material);
+              return nameOk && matOk;
+            });
+            for (const rec of matches) {
               bulbMats.push({
                 mat: rec.origMat,
                 emissive: spec.emissive || lcfg.emissive || '#ffcf70',
@@ -569,6 +580,11 @@ function loadModel() {
       // Setup optional String Art live weaving simulation
       if (config.stringArtSim) {
         initStringArtSim(config.stringArtSim);
+      }
+
+      // Setup optional Basculating / Pivoting Head Rig (v2.3)
+      if (config.tiltRig) {
+        initTiltRig(config.tiltRig);
       }
 
       // Apply initial explode or section
@@ -615,6 +631,7 @@ function applyExplode(t) {
   for (const l of lightRig) {
     const pos = l.basePos.clone().addScaledVector(l.explodeVec, t);
     l.pointLight.position.copy(pos);
+    if (l.spotLight) l.spotLight.position.copy(pos);
     if (l.haloSprite) l.haloSprite.position.copy(pos);
     if (l.neonGroup) l.neonGroup.position.copy(pos);
   }
@@ -681,6 +698,9 @@ function applyLightState(state) {
       bm.mat.needsUpdate = true;
     }
   });
+  if (tiltRig) {
+    updateTiltFloorPool();
+  }
 
   document.querySelectorAll('.relay-btn').forEach((btn) => {
     btn.classList.toggle('active', parseInt(btn.dataset.state, 10) === state);
@@ -756,6 +776,14 @@ function bindControls() {
     els.btnExplode.classList.remove('active');
     els.btnExplode.textContent = closedLabel;
     if (xrayActive) setXray(false);
+    if (tiltRig) {
+      tiltRig.angleDeg = tiltRig.defaultAngleDeg;
+      tiltRig.targetAngleDeg = tiltRig.defaultAngleDeg;
+      tiltRig.playing = tiltRig.autoPlay;
+      tiltRig.phase = tiltRig.initialPhase;
+      applyTiltAngle();
+      updateTiltHUD();
+    }
     els.partBox.classList.add('hidden');
   });
 
@@ -1166,6 +1194,198 @@ function stepStringArtSim(dt) {
   applySimTransforms();
 }
 
+// ── Basculating / Pivoting Head Rig (v2.3) ──
+function initTiltRig(tcfg) {
+  const pivot = new THREE.Vector3(...(tcfg.pivot || [0, 0, 0]));
+  const axis = tcfg.axis || 'x';
+  const group = new THREE.Group();
+  group.name = 'tilt_pivot_group';
+  group.position.copy(pivot);
+  scene.add(group);
+
+  const nodeNames = new Set(tcfg.nodes || []);
+  for (const p of partNodes) {
+    if (nodeNames.has(p.key)) {
+      group.add(p.node);
+      p.basePos.sub(pivot);
+      p.node.position.copy(p.basePos);
+    }
+  }
+
+  // Reparent attached lights & glow sprites into the pivoting group so the beam tilts in 3D!
+  for (const l of lightRig) {
+    if (l.cfg.attachTilt) {
+      group.add(l.pointLight);
+      l.basePos.sub(pivot);
+      l.pointLight.position.copy(l.basePos);
+      if (l.spotLight) {
+        group.add(l.spotLight);
+        l.spotLight.position.copy(l.basePos);
+      }
+      if (l.spotTarget) {
+        group.add(l.spotTarget);
+        l.spotTarget.position.sub(pivot);
+      }
+      if (l.haloSprite) {
+        group.add(l.haloSprite);
+        l.haloSprite.position.copy(l.basePos);
+      }
+      if (l.neonGroup) {
+        group.add(l.neonGroup);
+        l.neonGroup.position.copy(l.basePos);
+      }
+    }
+  }
+
+  const defaultDeg = typeof tcfg.defaultAngleDeg === 'number' ? tcfg.defaultAngleDeg : 32;
+  const minDeg = typeof tcfg.minDeg === 'number' ? tcfg.minDeg : -180;
+  const maxDeg = typeof tcfg.maxDeg === 'number' ? tcfg.maxDeg : 180;
+  const sweepMin = typeof tcfg.sweepMinDeg === 'number' ? tcfg.sweepMinDeg : -60;
+  const sweepMax = typeof tcfg.sweepMaxDeg === 'number' ? tcfg.sweepMaxDeg : 145;
+  const period = tcfg.sweepPeriodSec || 11.0;
+  const autoPlay = (INIT_TILT === null) && (tcfg.autoPlay !== false);
+
+  // Compute starting sinusoidal phase matching defaultDeg inside [sweepMin, sweepMax]
+  const mid = 0.5 * (sweepMin + sweepMax);
+  const amp = Math.max(1e-3, 0.5 * (sweepMax - sweepMin));
+  const norm = Math.max(-1, Math.min(1, (defaultDeg - mid) / amp));
+  const initPhase = Math.asin(norm);
+
+  const startDeg = (INIT_TILT !== null && !Number.isNaN(INIT_TILT))
+    ? Math.max(minDeg, Math.min(maxDeg, INIT_TILT))
+    : defaultDeg;
+
+  tiltRig = {
+    cfg: tcfg,
+    group,
+    pivot,
+    axis,
+    minDeg,
+    maxDeg,
+    defaultAngleDeg: defaultDeg,
+    sweepMin,
+    sweepMax,
+    period,
+    autoPlay,
+    playing: autoPlay,
+    phase: initPhase,
+    initialPhase: initPhase,
+    angleDeg: startDeg,
+    targetAngleDeg: startDeg,
+    emitNormal: new THREE.Vector3(...(tcfg.emitNormal || [0, -1, 0])).normalize(),
+  };
+
+  if (els.sliderTilt) {
+    els.sliderTilt.min = String(minDeg);
+    els.sliderTilt.max = String(maxDeg);
+    els.sliderTilt.value = String(Math.round(startDeg));
+  }
+  applyTiltAngle();
+  updateTiltHUD();
+
+  if (!HIDE_UI && els.ctrlTilt) {
+    els.ctrlTilt.classList.remove('hidden');
+  }
+  if (els.btnTiltPlay) {
+    els.btnTiltPlay.addEventListener('click', () => {
+      if (!tiltRig) return;
+      tiltRig.playing = !tiltRig.playing;
+      if (tiltRig.playing) {
+        const m = 0.5 * (tiltRig.sweepMin + tiltRig.sweepMax);
+        const a = Math.max(1e-3, 0.5 * (tiltRig.sweepMax - tiltRig.sweepMin));
+        const cl = Math.max(-1, Math.min(1, (tiltRig.angleDeg - m) / a));
+        tiltRig.phase = Math.asin(cl);
+      }
+      updateTiltHUD();
+    });
+  }
+  if (els.sliderTilt) {
+    els.sliderTilt.addEventListener('input', () => {
+      if (!tiltRig) return;
+      tiltRig.playing = false;
+      tiltRig.targetAngleDeg = parseFloat(els.sliderTilt.value);
+      tiltRig.angleDeg = tiltRig.targetAngleDeg;
+      applyTiltAngle();
+      updateTiltHUD();
+    });
+  }
+}
+
+function updateTiltFloorPool() {
+  if (!tiltRig) return;
+  const dir = tiltRig.emitNormal.clone().applyQuaternion(tiltRig.group.quaternion);
+  const gridY = typeof config.gridY === 'number' ? config.gridY : -0.58;
+
+  lightRig.forEach((l, idx) => {
+    if (!l.floorGlow || !l.cfg.attachTilt) return;
+    const isOn = isSingleLightMode ? Boolean(lightState) : Boolean((lightState >> idx) & 1);
+    if (!isOn) {
+      l.floorGlow.material.opacity = 0;
+      l.floorGlow.visible = false;
+      return;
+    }
+    const baseOp = l.cfg.floorPool?.opacity ?? 0.82;
+    const downFactor = Math.max(0, -dir.y);
+    if (downFactor > 0.08) {
+      // Intersect tilted lamp emission ray with the desk plane
+      const origin = tiltRig.pivot;
+      const tHit = (gridY + 0.004 - origin.y) / dir.y;
+      const hitZ = Math.max(-1.45, Math.min(1.45, origin.z + dir.z * tHit));
+      const hitX = Math.max(-1.45, Math.min(1.45, origin.x + dir.x * tHit));
+      l.floorGlow.position.set(hitX, gridY + 0.004, hitZ);
+      const stretch = Math.min(1.85, 1.0 / Math.max(0.55, downFactor));
+      l.floorGlow.scale.set(1.0, 1.0, stretch);
+      l.floorGlow.material.opacity = baseOp * Math.pow(downFactor, 0.55);
+      l.floorGlow.visible = true;
+    } else {
+      // Aimed upward toward wall/ceiling: leave only a very soft ambient desk glow
+      l.floorGlow.position.set(0, gridY + 0.004, 0);
+      l.floorGlow.scale.set(1.15, 1.0, 1.15);
+      l.floorGlow.material.opacity = baseOp * 0.14;
+      l.floorGlow.visible = true;
+    }
+  });
+}
+
+function applyTiltAngle() {
+  if (!tiltRig) return;
+  const rad = THREE.MathUtils.degToRad(tiltRig.angleDeg);
+  tiltRig.group.rotation[tiltRig.axis] = rad;
+  tiltRig.group.updateMatrixWorld(true);
+  updateTiltFloorPool();
+}
+
+function updateTiltHUD() {
+  if (!tiltRig) return;
+  if (els.btnTiltPlay) {
+    els.btnTiltPlay.textContent = tiltRig.playing ? '⏸ BASCULA' : '▶ BASCULA';
+    els.btnTiltPlay.classList.toggle('active', tiltRig.playing);
+  }
+  const rounded = Math.round(tiltRig.angleDeg);
+  if (els.sliderTilt && document.activeElement !== els.sliderTilt) {
+    els.sliderTilt.value = String(rounded);
+  }
+  if (els.tiltVal) {
+    els.tiltVal.textContent = `${rounded > 0 ? '+' : ''}${rounded}°`;
+  }
+}
+
+function stepTiltRig(dt) {
+  if (!tiltRig) return;
+  if (tiltRig.playing && currentSlider < 0.04) {
+    tiltRig.phase += (dt * Math.PI * 2) / tiltRig.period;
+    const mid = 0.5 * (tiltRig.sweepMin + tiltRig.sweepMax);
+    const amp = 0.5 * (tiltRig.sweepMax - tiltRig.sweepMin);
+    tiltRig.angleDeg = mid + amp * Math.sin(tiltRig.phase);
+    applyTiltAngle();
+    updateTiltHUD();
+  } else if (Math.abs(tiltRig.targetAngleDeg - tiltRig.angleDeg) > 0.05) {
+    tiltRig.angleDeg += (tiltRig.targetAngleDeg - tiltRig.angleDeg) * 0.16;
+    applyTiltAngle();
+    updateTiltHUD();
+  }
+}
+
 function animate() {
   animId = requestAnimationFrame(animate);
   const now = performance.now();
@@ -1181,13 +1401,14 @@ function animate() {
     }
   }
   stepStringArtSim(dt);
+  stepTiltRig(dt);
   controls.update();
   renderer.render(scene, camera);
 }
 
 // Expose debug hook for automated studio captures
 window.__COPERLEO_VIEWER__ = {
-  setView(camPos, target, sliderVal = 0, lightVal = 1, xray = false) {
+  setView(camPos, target, sliderVal = 0, lightVal = 1, xray = false, tiltDeg = null) {
     if (!camera || !controls) return;
     camera.position.set(camPos[0], camPos[1], camPos[2]);
     controls.target.set(target[0], target[1], target[2]);
@@ -1200,6 +1421,13 @@ window.__COPERLEO_VIEWER__ = {
     }
     applyLightState(lightVal);
     setXray(xray);
+    if (tiltRig && tiltDeg !== null) {
+      tiltRig.playing = false;
+      tiltRig.angleDeg = tiltDeg;
+      tiltRig.targetAngleDeg = tiltDeg;
+      applyTiltAngle();
+      updateTiltHUD();
+    }
     renderer.render(scene, camera);
   },
 };

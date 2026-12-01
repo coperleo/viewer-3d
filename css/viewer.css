@@ -386,6 +386,15 @@ html, body {
 .ctrl-sim {
   gap: 6px;
 }
+.ctrl-tilt {
+  gap: 7px;
+}
+.tilt-slider {
+  width: clamp(82px, 16vw, 138px);
+}
+.tilt-readout {
+  min-width: 42px;
+}
 
 /* ── 3-Position Relay Light Switch ── */
 .relay-label {
