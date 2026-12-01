@@ -10,6 +10,7 @@ const INIT_EXPLODE = Math.max(0, Math.min(1, parseFloat(params.get('explode') ||
 const INIT_SECTION = params.has('section') ? Math.max(0, Math.min(1, parseFloat(params.get('section') || '0') || 0)) : null;
 const INIT_LIGHT = params.has('light') ? parseInt(params.get('light'), 10) : null;
 const INIT_TILT = params.has('tilt') ? parseFloat(params.get('tilt')) : null;
+const INIT_HOIST = params.has('hoist') ? Math.max(0, Math.min(1, parseFloat(params.get('hoist')))) : null;
 const HIDE_UI = params.get('clean') === '1';
 const PARAM_CAM = params.get('cam') ? params.get('cam').split(',').map(Number) : null;
 const PARAM_TARGET = params.get('target') ? params.get('target').split(',').map(Number) : null;
@@ -51,6 +52,12 @@ const els = {
   btnTiltPlay: document.getElementById('btn-tilt-play'),
   sliderTilt: document.getElementById('slider-tilt'),
   tiltVal: document.getElementById('tilt-val'),
+  ctrlHoist: document.getElementById('ctrl-hoist'),
+  hoistPresets: document.getElementById('hoist-presets'),
+  ctrlFan: document.getElementById('ctrl-fan'),
+  btnFanPower: document.getElementById('btn-fan-power'),
+  sliderFan: document.getElementById('slider-fan'),
+  fanVal: document.getElementById('fan-val'),
   partBox: document.getElementById('part-inspector'),
   partName: document.getElementById('part-name'),
   partDesc: document.getElementById('part-desc'),
@@ -82,6 +89,10 @@ const lightRig = [];    // { cfg, pointLight, spotLight, spotTarget, haloSprite,
 let stringSim = null;
 // Optional Basculating / Pivoting Head Rig state (v2.3)
 let tiltRig = null;
+// Optional Motorized Hoist / Height Preset Rig state (v2.4)
+let hoistRig = null;
+// Optional Turbo Fan + Virtual Potentiometer + 3D Airflow Simulator state (v2.5)
+let fanSim = null;
 let lastFrameTime = performance.now();
 
 function makeGlowTexture(warm = true) {
@@ -571,7 +582,7 @@ function loadModel() {
           lightRig.push({ cfg: lcfg, pointLight: pt, spotLight, spotTarget, haloSprite: halo, neonGroup, neonMaterials, floorGlow, bulbMats, basePos, explodeVec });
         });
 
-        if (!HIDE_UI) {
+        if (!HIDE_UI && !(config.fanSim && config.fanSim.syncLight)) {
           els.ctrlRelay.classList.remove('hidden');
         }
         applyLightState(lightState);
@@ -585,6 +596,16 @@ function loadModel() {
       // Setup optional Basculating / Pivoting Head Rig (v2.3)
       if (config.tiltRig) {
         initTiltRig(config.tiltRig);
+      }
+
+      // Setup optional Motorized Hoist Rig (v2.4)
+      if (config.hoistRig) {
+        initHoistRig(config.hoistRig);
+      }
+
+      // Setup optional Turbo Fan + Virtual Potentiometer + Airflow Rig (v2.5)
+      if (config.fanSim) {
+        initFanSim(config.fanSim);
       }
 
       // Apply initial explode or section
@@ -650,6 +671,17 @@ function applyExplode(t) {
     stringSim.liveThread.visible = showLive;
     stringSim.pinMarker.visible = showLive;
   }
+  if (hoistRig) {
+    const showDyn = t < 0.03;
+    hoistRig.dynamicGroup.visible = showDyn;
+    if (t > 0.03 && hoistRig.drop > 0.001) {
+      // Gently return hoist to compact ALTA pose during full explode so camera frames all parts cleanly
+      hoistRig.animating = false;
+      hoistRig.drop = 0;
+      hoistRig.targetDrop = 0;
+      applyHoistDrop(0, false);
+    }
+  }
 }
 
 function applySection(t) {
@@ -700,6 +732,9 @@ function applyLightState(state) {
   });
   if (tiltRig) {
     updateTiltFloorPool();
+  }
+  if (hoistRig) {
+    updateHoistLightMood();
   }
 
   document.querySelectorAll('.relay-btn').forEach((btn) => {
@@ -784,6 +819,14 @@ function bindControls() {
       applyTiltAngle();
       updateTiltHUD();
     }
+    if (hoistRig) {
+      hoistRig.animating = false;
+      hoistRig.activePresetIdx = hoistRig.defaultPresetIdx;
+      hoistRig.drop = hoistRig.defaultDrop;
+      hoistRig.targetDrop = hoistRig.defaultDrop;
+      applyHoistDrop(hoistRig.drop, false);
+      updateHoistHUD();
+    }
     els.partBox.classList.add('hidden');
   });
 
@@ -835,6 +878,23 @@ function setupPointerPick() {
           const nextState = lightState ? 0 : 1;
           applyLightState(nextState);
           els.partName.textContent = `${meta.label || rec.partKey} · ${nextState ? 'ACCESA' : 'SPENTA'}`;
+          els.partDesc.textContent = meta.desc || '';
+          els.partBox.classList.remove('hidden');
+          return;
+        }
+        if (meta.toggleFan && fanSim) {
+          setFanPowered(!fanSim.powered);
+          els.partName.textContent = `${meta.label || rec.partKey} · ${fanSim.powered ? 'ACCESO' : 'SPENTO'}`;
+          els.partDesc.textContent = meta.desc || '';
+          els.partBox.classList.remove('hidden');
+          return;
+        }
+        if (meta.cycleThrottle && fanSim) {
+          if (!fanSim.powered) setFanPowered(true);
+          const steps = [0.35, 0.70, 1.0];
+          const nextT = steps.find((s) => s > fanSim.throttle + 0.06) ?? steps[0];
+          setFanThrottle(nextT);
+          els.partName.textContent = `${meta.label || rec.partKey} · ${Math.round(nextT * 100)}%`;
           els.partDesc.textContent = meta.desc || '';
           els.partBox.classList.remove('hidden');
           return;
@@ -1402,13 +1462,738 @@ function animate() {
   }
   stepStringArtSim(dt);
   stepTiltRig(dt);
+  stepHoistRig(dt);
+  stepFanSim(dt);
   controls.update();
   renderer.render(scene, camera);
 }
 
+// ── Motorized Hoist / Height Preset Rig (v2.4) ──
+function buildDynamicWireTube(p0, p1, sideSign, loopScale, dropNorm) {
+  // Parametric smooth S-loop Bezier curve that curls organically when ALTA (drop=0) and stretches out when BASSA (drop=1)
+  const slack = Math.max(0.06, 1.0 - 0.84 * dropNorm) * loopScale;
+  const dy = p0.y - p1.y;
+  const c1 = new THREE.Vector3(
+    p0.x + sideSign * (0.28 * slack + 0.04),
+    p0.y - dy * (0.36 + 0.08 * slack),
+    p0.z + 0.14 * slack
+  );
+  const c2 = new THREE.Vector3(
+    p1.x + sideSign * (0.24 * slack + 0.02),
+    p1.y + dy * (0.26 - 0.04 * slack),
+    p1.z - 0.10 * slack
+  );
+  const curve = new THREE.CubicBezierCurve3(p0, c1, c2, p1);
+  return new THREE.TubeGeometry(curve, 26, 0.0048, 7, false);
+}
+
+function initHoistRig(hcfg) {
+  const group = new THREE.Group();
+  group.name = 'hoist_moving_group';
+  scene.add(group);
+
+  const nodeNames = new Set(hcfg.movingNodes || []);
+  for (const p of partNodes) {
+    if (nodeNames.has(p.key)) {
+      group.add(p.node);
+    }
+  }
+
+  for (const l of lightRig) {
+    if (l.cfg.attachHoist) {
+      group.add(l.pointLight);
+      if (l.spotLight) group.add(l.spotLight);
+      if (l.haloSprite) group.add(l.haloSprite);
+      if (l.neonGroup) group.add(l.neonGroup);
+    }
+  }
+
+  const shaftNode = partNodes.find((p) => p.key === hcfg.shaftNode)?.node || null;
+  const ulnRecs = meshRecords.filter((r) => r.partKey === hcfg.ulnLedNode);
+
+  // Dynamic group holding the 2 taut vertical nylon winch lines + 2 looping red 12V wires
+  const dynamicGroup = new THREE.Group();
+  dynamicGroup.name = 'hoist_dynamic_cables';
+  scene.add(dynamicGroup);
+
+  const nylonMat = new THREE.MeshStandardMaterial({
+    color: 0xe6eff8,
+    roughness: 0.24,
+    metalness: 0.08,
+    transparent: true,
+    opacity: 0.72,
+  });
+  const nylonGeo = new THREE.CylinderGeometry(0.0026, 0.0026, 1.0, 8);
+  const nylonMeshes = (hcfg.nylonLines || []).map((ln) => {
+    const m = new THREE.Mesh(nylonGeo, nylonMat);
+    dynamicGroup.add(m);
+    return {
+      mesh: m,
+      top: new THREE.Vector3(...ln.top),
+      botBase: new THREE.Vector3(...ln.bot),
+    };
+  });
+
+  const redMat = new THREE.MeshStandardMaterial({
+    color: 0xd92626,
+    roughness: 0.42,
+    metalness: 0.03,
+  });
+  const redWireMeshes = (hcfg.redWires || []).map((rw) => {
+    const p0 = new THREE.Vector3(...rw.top);
+    const p1 = new THREE.Vector3(...rw.bot);
+    const geo = buildDynamicWireTube(p0, p1, rw.side ?? -1.0, rw.loopScale ?? 1.0, 0);
+    const m = new THREE.Mesh(geo, redMat);
+    dynamicGroup.add(m);
+    return {
+      mesh: m,
+      top: p0,
+      botBase: p1,
+      side: rw.side ?? -1.0,
+      loopScale: rw.loopScale ?? 1.0,
+    };
+  });
+
+  const presets = Array.isArray(hcfg.presets) && hcfg.presets.length > 0
+    ? hcfg.presets
+    : [
+        { id: 'alta', label: 'ALTA · STANZA', shortLabel: 'ALTA', drop: 0.0 },
+        { id: 'media', label: 'MEDIA', shortLabel: 'MEDIA', drop: 0.5 },
+        { id: 'bassa', label: 'BASSA · SCRIVANIA', shortLabel: 'BASSA', drop: 1.0 },
+      ];
+  const defIdx = Math.max(0, Math.min(presets.length - 1, hcfg.defaultPreset ?? 0));
+  const defDrop = presets[defIdx].drop ?? 0.0;
+  const startDrop = (INIT_HOIST !== null && !Number.isNaN(INIT_HOIST)) ? INIT_HOIST : defDrop;
+
+  // Pick closest preset index for HUD highlight
+  let startIdx = defIdx;
+  let bestDist = 999;
+  presets.forEach((pr, idx) => {
+    const d = Math.abs((pr.drop ?? 0) - startDrop);
+    if (d < bestDist) { bestDist = d; startIdx = idx; }
+  });
+
+  hoistRig = {
+    cfg: hcfg,
+    group,
+    dynamicGroup,
+    shaftNode,
+    shaftAxis: hcfg.shaftAxis || 'x',
+    shaftTurns: hcfg.shaftTurns ?? 14.0,
+    ulnRecs,
+    nylonMeshes,
+    redWireMeshes,
+    travelY: hcfg.travelY ?? 0.72,
+    durationSec: hcfg.durationSec ?? 1.85,
+    presets,
+    defaultPresetIdx: defIdx,
+    defaultDrop: defDrop,
+    activePresetIdx: startIdx,
+    drop: startDrop,
+    startDrop: startDrop,
+    targetDrop: startDrop,
+    animating: false,
+    animElapsed: 0,
+    animDur: hcfg.durationSec ?? 1.85,
+    blinkPhase: 0,
+  };
+
+  if (els.hoistPresets) {
+    els.hoistPresets.innerHTML = presets.map((pr, idx) =>
+      `<button type="button" class="hoist-btn" data-preset="${idx}" title="${pr.desc || pr.label}">${pr.shortLabel || pr.label}</button>`
+    ).join('');
+    els.hoistPresets.querySelectorAll('.hoist-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.preset, 10);
+        triggerHoistPreset(idx);
+      });
+    });
+  }
+
+  applyHoistDrop(startDrop, false);
+  updateHoistHUD();
+
+  if (!HIDE_UI && els.ctrlHoist) {
+    els.ctrlHoist.classList.remove('hidden');
+  }
+}
+
+function triggerHoistPreset(idx) {
+  if (!hoistRig) return;
+  const pr = hoistRig.presets[idx];
+  if (!pr) return;
+  // If exploded, collapse smoothly first so hoist kinematics show cleanly!
+  if (targetSlider > 0.05) {
+    targetSlider = 0;
+    els.sliderExplode.value = '0';
+    els.explodeVal.textContent = '0%';
+    els.btnExplode.classList.remove('active');
+    els.btnExplode.textContent = 'ESPLODI';
+  }
+  hoistRig.activePresetIdx = idx;
+  hoistRig.startDrop = hoistRig.drop;
+  hoistRig.targetDrop = pr.drop ?? 0;
+  const delta = Math.abs(hoistRig.targetDrop - hoistRig.startDrop);
+  // Fast, snappy ~1.85s full travel (scales down smoothly for half-travel!)
+  hoistRig.animDur = Math.max(0.55, hoistRig.durationSec * Math.max(0.55, delta));
+  hoistRig.animElapsed = 0;
+  hoistRig.animating = delta > 0.002;
+  updateHoistHUD();
+  if (!hoistRig.animating) {
+    applyHoistDrop(hoistRig.targetDrop, false);
+  }
+}
+
+function updateHoistHUD() {
+  if (!hoistRig || !els.hoistPresets) return;
+  els.hoistPresets.querySelectorAll('.hoist-btn').forEach((btn) => {
+    btn.classList.toggle('active', parseInt(btn.dataset.preset, 10) === hoistRig.activePresetIdx);
+  });
+}
+
+function updateHoistLightMood() {
+  if (!hoistRig) return;
+  const d = hoistRig.drop;
+  const pHigh = hoistRig.presets[0];
+  const pLow = hoistRig.presets[hoistRig.presets.length - 1];
+  const colHigh = new THREE.Color(pHigh?.lightColor || '#ffd9a8');
+  const colLow = new THREE.Color(pLow?.lightColor || '#eef4ff');
+  const emHigh = new THREE.Color(pHigh?.emissive || '#ffdfb0');
+  const emLow = new THREE.Color(pLow?.emissive || '#f4f7ff');
+
+  const curCol = colHigh.clone().lerp(colLow, d);
+  const curEm = emHigh.clone().lerp(emLow, d);
+  const intScale = (pHigh?.intensityScale ?? 0.72) + ((pLow?.intensityScale ?? 1.18) - (pHigh?.intensityScale ?? 0.72)) * d;
+  const poolScale = (pHigh?.poolScale ?? 1.38) + ((pLow?.poolScale ?? 0.78) - (pHigh?.poolScale ?? 1.38)) * d;
+  const poolOp = (pHigh?.poolOpacity ?? 0.44) + ((pLow?.poolOpacity ?? 0.94) - (pHigh?.poolOpacity ?? 0.44)) * d;
+
+  lightRig.forEach((l, idx) => {
+    if (!l.cfg.attachHoist) return;
+    const isOn = isSingleLightMode ? Boolean(lightState) : Boolean((lightState >> idx) & 1);
+    l.pointLight.color.copy(curCol);
+    l.pointLight.intensity = isOn ? (l.cfg.intensity ?? 2.5) * intScale : 0.0;
+    if (l.spotLight) {
+      l.spotLight.color.copy(curCol);
+      l.spotLight.intensity = isOn ? (l.cfg.spotIntensity ?? 8.0) * intScale : 0.0;
+    }
+    if (l.neonGroup) {
+      l.neonGroup.visible = isOn;
+      for (const nm of l.neonMaterials) {
+        nm.mat.color.copy(curCol);
+        nm.mat.opacity = isOn ? nm.maxOpacity * Math.min(1.25, intScale) : 0.0;
+      }
+    }
+    if (l.floorGlow) {
+      l.floorGlow.visible = isOn;
+      l.floorGlow.material.color.copy(curCol);
+      l.floorGlow.material.opacity = isOn ? poolOp : 0.0;
+      l.floorGlow.scale.set(poolScale, 1.0, poolScale);
+    }
+    for (const bm of l.bulbMats) {
+      if (isOn) {
+        bm.mat.emissive.copy(curEm);
+        bm.mat.emissiveIntensity = bm.intensity * intScale;
+      } else {
+        bm.mat.emissive.setHex(0x000000);
+        bm.mat.emissiveIntensity = 0.0;
+      }
+      bm.mat.needsUpdate = true;
+    }
+  });
+}
+
+function applyHoistDrop(dropNorm, motorActive = false) {
+  if (!hoistRig) return;
+  const d = Math.max(0, Math.min(1, dropNorm));
+  const dy = d * hoistRig.travelY;
+
+  // Move suspended assembly (mid hub + pyramid cables + braid + lower chandelier + lights)
+  hoistRig.group.position.y = -dy;
+
+  // Spin ceiling winch drum proportionally to cable travel!
+  if (hoistRig.shaftNode) {
+    hoistRig.shaftNode.rotation[hoistRig.shaftAxis] = d * hoistRig.shaftTurns * Math.PI * 2;
+  }
+
+  // Update 2 taut vertical nylon winch threads
+  for (const ln of hoistRig.nylonMeshes) {
+    const bot = ln.botBase.clone();
+    bot.y -= dy;
+    const len = Math.max(0.01, ln.top.y - bot.y);
+    ln.mesh.position.set(
+      0.5 * (ln.top.x + bot.x),
+      0.5 * (ln.top.y + bot.y),
+      0.5 * (ln.top.z + bot.z)
+    );
+    ln.mesh.scale.set(1.0, len, 1.0);
+  }
+
+  // Update 2 dynamic looping red 12V power wires
+  for (const rw of hoistRig.redWireMeshes) {
+    const bot = rw.botBase.clone();
+    bot.y -= dy;
+    const newGeo = buildDynamicWireTube(rw.top, bot, rw.side, rw.loopScale, d);
+    rw.mesh.geometry.dispose();
+    rw.mesh.geometry = newGeo;
+  }
+
+  // Blink ULN2003 red phase LEDs ONLY while stepper motor is actively moving (myStepper.disableOutputs() at rest!)
+  for (const rec of hoistRig.ulnRecs) {
+    if (motorActive) {
+      const pulse = 0.55 + 0.45 * Math.sin(hoistRig.blinkPhase * 28.0);
+      rec.origMat.emissive.setRGB(1.0 * pulse, 0.08 * pulse, 0.04 * pulse);
+      rec.origMat.emissiveIntensity = 2.8;
+    } else {
+      rec.origMat.emissive.setHex(0x000000);
+      rec.origMat.emissiveIntensity = 0.0;
+    }
+    rec.origMat.needsUpdate = true;
+  }
+
+  updateHoistLightMood();
+}
+
+function stepHoistRig(dt) {
+  if (!hoistRig || !hoistRig.animating) return;
+  hoistRig.animElapsed += dt;
+  hoistRig.blinkPhase += dt;
+  const u = Math.min(1.0, hoistRig.animElapsed / hoistRig.animDur);
+  // Smooth easeInOutCubic
+  const ease = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+  hoistRig.drop = hoistRig.startDrop + (hoistRig.targetDrop - hoistRig.startDrop) * ease;
+  if (u >= 1.0) {
+    hoistRig.drop = hoistRig.targetDrop;
+    hoistRig.animating = false;
+    applyHoistDrop(hoistRig.drop, false);
+  } else {
+    applyHoistDrop(hoistRig.drop, true);
+  }
+}
+
+// ── Turbo Fan + Virtual Potentiometer + Aircraft Switch + 3D Airflow Simulator (v2.5) ──
+function makeAirWispTexture() {
+  const size = 64;
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+  g.addColorStop(0.0, 'rgba(255, 255, 255, 0.95)');
+  g.addColorStop(0.32, 'rgba(215, 238, 255, 0.52)');
+  g.addColorStop(0.72, 'rgba(170, 215, 255, 0.12)');
+  g.addColorStop(1.0, 'rgba(150, 200, 255, 0.0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function evalAirflowPos(af, u, laneAng, radialFrac, outVec) {
+  // 3-stage physical streamline:
+  // Stage 0 [0.00..0.38]: Solder fume suction cone -> intakeMouth -> intakeCollar -> rotorCenter
+  // Stage 1 [0.38..0.66]: Centrifugal spiral vortex around rotorCenter inside volute -> outletCollar
+  // Stage 2 [0.66..1.00]: High-speed tangential exhaust jet up through outletTip -> window plume
+  if (u < 0.38) {
+    const s = u / 0.38; // 0..1
+    const easeIn = s * s;
+    const coneStart = af.suctionOrigin;
+    const mouth = af.intakeMouth;
+    const collar = af.intakeCollar;
+    const rotor = af.rotorCenter;
+    // Piecewise smooth Catmull-like blend from suction cone -> mouth -> rotor
+    let bx, by, bz;
+    if (s < 0.45) {
+      const k = s / 0.45;
+      bx = coneStart.x + (mouth.x - coneStart.x) * k;
+      by = coneStart.y + (mouth.y - coneStart.y) * k;
+      bz = coneStart.z + (mouth.z - coneStart.z) * k;
+    } else if (s < 0.78) {
+      const k = (s - 0.45) / 0.33;
+      bx = mouth.x + (collar.x - mouth.x) * k;
+      by = mouth.y + (collar.y - mouth.y) * k;
+      bz = mouth.z + (collar.z - mouth.z) * k;
+    } else {
+      const k = (s - 0.78) / 0.22;
+      bx = collar.x + (rotor.x - collar.x) * k;
+      by = collar.y + (rotor.y - collar.y) * k;
+      bz = collar.z + (rotor.z - collar.z) * k;
+    }
+    // Wide smoky plume outside narrowing rapidly into the intake collar, starting gentle pre-swirl!
+    const spread = (0.34 * Math.pow(1.0 - s, 1.55) + 0.14 * (1.0 - s) + 0.08) * radialFrac;
+    const swirl = laneAng - easeIn * 2.2;
+    outVec.set(
+      bx + Math.cos(swirl) * spread,
+      by + Math.sin(swirl) * spread,
+      bz + (1.0 - s) * 0.03 * Math.sin(laneAng * 2.0)
+    );
+  } else if (u < 0.66) {
+    const s = (u - 0.38) / 0.28; // 0..1 inside centrifugal impeller & volute!
+    const rotor = af.rotorCenter;
+    const outC = af.outletCollar;
+    // Clockwise spiral (decreasing angle in XY) sweeping out from radius 0.09 -> voluteRadius toward top-left exit (ang ~ 155°)
+    const r = (0.075 + s * (af.voluteRadius * 1.08 - 0.075)) * (0.72 + 0.28 * radialFrac);
+    const startAng = laneAng - 2.2;
+    const targetAng = Math.PI * 0.66; // top-left tangent exit
+    const spiralAng = startAng - s * 4.4;
+    const blend = Math.pow(s, 2.2);
+    const sx = rotor.x + Math.cos(spiralAng) * r;
+    const sy = rotor.y + Math.sin(spiralAng) * r;
+    const sz = rotor.z + 0.06 + s * (outC.z - rotor.z - 0.06);
+    // Smoothly converge into outletCollar at s -> 1
+    outVec.set(
+      sx * (1.0 - blend) + (outC.x + Math.cos(laneAng) * 0.12 * radialFrac) * blend,
+      sy * (1.0 - blend) + (outC.y + Math.sin(laneAng) * 0.04 * radialFrac) * blend,
+      sz * (1.0 - blend) + (outC.z + Math.sin(laneAng) * 0.12 * radialFrac) * blend
+    );
+  } else {
+    const s = (u - 0.66) / 0.34; // 0..1 exhaust duct + rising exhaust plume!
+    const outC = af.outletCollar;
+    const outT = af.outletTip;
+    const plumeEnd = af.exhaustPlumeEnd;
+    let bx, by, bz;
+    if (s < 0.48) {
+      const k = s / 0.48;
+      bx = outC.x + (outT.x - outC.x) * k;
+      by = outC.y + (outT.y - outC.y) * k;
+      bz = outC.z + (outT.z - outC.z) * k;
+    } else {
+      const k = (s - 0.48) / 0.52;
+      bx = outT.x + (plumeEnd.x - outT.x) * k;
+      by = outT.y + (plumeEnd.y - outT.y) * k;
+      bz = outT.z + (plumeEnd.z - outT.z) * k;
+    }
+    const spread = (0.12 + 0.20 * Math.pow(Math.max(0, s - 0.42), 1.25)) * radialFrac;
+    const twist = laneAng - s * 3.0;
+    outVec.set(
+      bx + Math.cos(twist) * spread,
+      by + 0.02 * Math.sin(twist),
+      bz + Math.sin(twist) * spread
+    );
+  }
+}
+
+function initFanSim(fcfg) {
+  const rotorRec = partNodes.find((p) => p.key === fcfg.rotorNode) || null;
+  const coverRec = partNodes.find((p) => p.key === fcfg.coverNode) || null;
+  const leverRec = partNodes.find((p) => p.key === fcfg.leverNode) || null;
+  const knobRec = partNodes.find((p) => p.key === fcfg.knobNode) || null;
+
+  const powered = fcfg.defaultPowered !== false;
+  const throttle = typeof fcfg.defaultThrottle === 'number' ? fcfg.defaultThrottle : 0.72;
+
+  // Build 3D volumetric airflow particles + streamline velocity streaks (zero per-frame GC!)
+  let airflow = null;
+  if (fcfg.airflow) {
+    const ac = fcfg.airflow;
+    const count = ac.particleCount || 140;
+    const intakeMouth = new THREE.Vector3(...ac.intakeMouth);
+    const intakeCollar = new THREE.Vector3(...ac.intakeCollar);
+    const rotorCenter = new THREE.Vector3(...ac.rotorCenter);
+    const outletCollar = new THREE.Vector3(...ac.outletCollar);
+    const outletTip = new THREE.Vector3(...ac.outletTip);
+
+    // Suction origin ~0.48 units forward-left of intakeMouth (where soldering iron emits smoke!)
+    const inDir = intakeMouth.clone().sub(intakeCollar).normalize();
+    const suctionOrigin = intakeMouth.clone().addScaledVector(inDir, 0.48).add(new THREE.Vector3(-0.08, -0.10, 0.14));
+    // Exhaust plume extends ~0.42 units past outletTip
+    const exDir = outletTip.clone().sub(outletCollar).normalize();
+    const exhaustPlumeEnd = outletTip.clone().addScaledVector(exDir, 0.44).add(new THREE.Vector3(-0.06, 0.12, -0.08));
+
+    const phases = new Float32Array(count);
+    const laneAngles = new Float32Array(count);
+    const radFracs = new Float32Array(count);
+    const speedJitter = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      phases[i] = i / count;
+      laneAngles[i] = ((i * 2.3999632) % (Math.PI * 2)); // golden angle distribution!
+      radFracs[i] = 0.25 + 0.75 * (((i * 37) % 100) / 100);
+      speedJitter[i] = 0.84 + 0.34 * (((i * 53) % 100) / 100);
+    }
+
+    const ptPositions = new Float32Array(count * 3);
+    const ptColors = new Float32Array(count * 3);
+    const ptGeo = new THREE.BufferGeometry();
+    ptGeo.setAttribute('position', new THREE.BufferAttribute(ptPositions, 3));
+    ptGeo.setAttribute('color', new THREE.BufferAttribute(ptColors, 3));
+    const ptMat = new THREE.PointsMaterial({
+      size: 0.082,
+      map: makeAirWispTexture(),
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      sizeAttenuation: true,
+    });
+    const pointsMesh = new THREE.Points(ptGeo, ptMat);
+    pointsMesh.frustumCulled = false;
+    pointsMesh.renderOrder = 7;
+
+    const lnPositions = new Float32Array(count * 2 * 3);
+    const lnColors = new Float32Array(count * 2 * 3);
+    const lnGeo = new THREE.BufferGeometry();
+    lnGeo.setAttribute('position', new THREE.BufferAttribute(lnPositions, 3));
+    lnGeo.setAttribute('color', new THREE.BufferAttribute(lnColors, 3));
+    const lnMat = new THREE.LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const linesMesh = new THREE.LineSegments(lnGeo, lnMat);
+    linesMesh.frustumCulled = false;
+    linesMesh.renderOrder = 6;
+
+    const group = new THREE.Group();
+    group.name = 'turbo_airflow_group';
+    group.add(linesMesh);
+    group.add(pointsMesh);
+    scene.add(group);
+
+    airflow = {
+      group,
+      count,
+      intakeMouth,
+      intakeCollar,
+      rotorCenter,
+      outletCollar,
+      outletTip,
+      suctionOrigin,
+      exhaustPlumeEnd,
+      voluteRadius: ac.voluteRadius || 0.28,
+      phases,
+      laneAngles,
+      radFracs,
+      speedJitter,
+      ptPositions,
+      ptColors,
+      ptGeo,
+      ptMat,
+      lnPositions,
+      lnColors,
+      lnGeo,
+      lnMat,
+      tmpHead: new THREE.Vector3(),
+      tmpTail: new THREE.Vector3(),
+    };
+  }
+
+  fanSim = {
+    cfg: fcfg,
+    rotorNode: rotorRec?.node || null,
+    rotorAxis: fcfg.rotorAxis || 'z',
+    spinSign: fcfg.spinSign ?? -1,
+    rotorAngle: 0,
+    maxRpm: fcfg.maxRpm || 7200,
+    maxRadPerSec: fcfg.maxRadPerSec || 46.0,
+    powered,
+    throttle,
+    omega: powered ? (0.14 + 0.86 * throttle) * (fcfg.maxRadPerSec || 46.0) : 0,
+    coverNode: coverRec?.node || null,
+    coverBaseQuat: coverRec ? coverRec.node.quaternion.clone() : null,
+    coverOpenDeg: fcfg.coverOpenDeg ?? -76.0,
+    coverClosedDeg: fcfg.coverClosedDeg ?? 0.0,
+    coverDeg: powered ? (fcfg.coverOpenDeg ?? -76.0) : (fcfg.coverClosedDeg ?? 0.0),
+    leverNode: leverRec?.node || null,
+    leverBaseQuat: leverRec ? leverRec.node.quaternion.clone() : null,
+    leverOnDeg: fcfg.leverOnDeg ?? -24.0,
+    leverOffDeg: fcfg.leverOffDeg ?? 22.0,
+    leverDeg: powered ? (fcfg.leverOnDeg ?? -24.0) : (fcfg.leverOffDeg ?? 22.0),
+    knobNode: knobRec?.node || null,
+    knobBaseQuat: knobRec ? knobRec.node.quaternion.clone() : null,
+    knobMinDeg: fcfg.knobMinDeg ?? 135.0,
+    knobMaxDeg: fcfg.knobMaxDeg ?? -135.0,
+    knobDeg: (fcfg.knobMinDeg ?? 135.0) + ((fcfg.knobMaxDeg ?? -135.0) - (fcfg.knobMinDeg ?? 135.0)) * throttle,
+    syncLight: Boolean(fcfg.syncLight),
+    airflow,
+    tmpQuat: new THREE.Quaternion(),
+    xAxis: new THREE.Vector3(1, 0, 0),
+    zAxis: new THREE.Vector3(0, 0, 1),
+  };
+
+  if (els.sliderFan) {
+    els.sliderFan.value = String(Math.round(throttle * 100));
+  }
+  applyFanTransforms();
+  updateFanHUD();
+  if (fanSim.syncLight) {
+    applyLightState(powered ? 1 : 0);
+  }
+  if (fanSim.airflow) {
+    updateAirflowGeometry(0.016);
+  }
+
+  if (!HIDE_UI && els.ctrlFan) {
+    els.ctrlFan.classList.remove('hidden');
+  }
+  if (els.btnFanPower) {
+    els.btnFanPower.addEventListener('click', () => {
+      setFanPowered(!fanSim.powered);
+    });
+  }
+  if (els.sliderFan) {
+    els.sliderFan.addEventListener('input', () => {
+      const t = parseInt(els.sliderFan.value, 10) / 100;
+      if (t > 0.01 && !fanSim.powered) {
+        setFanPowered(true);
+      }
+      setFanThrottle(t);
+    });
+  }
+}
+
+function setFanPowered(on) {
+  if (!fanSim) return;
+  fanSim.powered = Boolean(on);
+  if (fanSim.syncLight) {
+    applyLightState(fanSim.powered ? 1 : 0);
+  }
+  updateFanHUD();
+}
+
+function setFanThrottle(t) {
+  if (!fanSim) return;
+  fanSim.throttle = Math.max(0, Math.min(1, t));
+  if (els.sliderFan && document.activeElement !== els.sliderFan) {
+    els.sliderFan.value = String(Math.round(fanSim.throttle * 100));
+  }
+  updateFanHUD();
+}
+
+function updateFanHUD() {
+  if (!fanSim) return;
+  if (els.btnFanPower) {
+    els.btnFanPower.textContent = fanSim.powered ? '⏻ ON' : '⏻ OFF';
+    els.btnFanPower.classList.toggle('active', fanSim.powered);
+  }
+  if (els.fanVal) {
+    const rpm = Math.round((fanSim.omega / fanSim.maxRadPerSec) * fanSim.maxRpm);
+    if (!fanSim.powered && rpm < 60) {
+      els.fanVal.textContent = 'OFF';
+    } else {
+      els.fanVal.textContent = `${rpm} RPM`;
+    }
+  }
+}
+
+function applyFanTransforms() {
+  if (!fanSim) return;
+  if (fanSim.rotorNode) {
+    fanSim.rotorNode.rotation[fanSim.rotorAxis] = fanSim.rotorAngle;
+  }
+  if (fanSim.coverNode && fanSim.coverBaseQuat) {
+    fanSim.tmpQuat.setFromAxisAngle(fanSim.xAxis, THREE.MathUtils.degToRad(fanSim.coverDeg));
+    fanSim.coverNode.quaternion.copy(fanSim.coverBaseQuat).multiply(fanSim.tmpQuat);
+  }
+  if (fanSim.leverNode && fanSim.leverBaseQuat) {
+    fanSim.tmpQuat.setFromAxisAngle(fanSim.xAxis, THREE.MathUtils.degToRad(fanSim.leverDeg));
+    fanSim.leverNode.quaternion.copy(fanSim.leverBaseQuat).multiply(fanSim.tmpQuat);
+  }
+  if (fanSim.knobNode && fanSim.knobBaseQuat) {
+    fanSim.tmpQuat.setFromAxisAngle(fanSim.zAxis, THREE.MathUtils.degToRad(fanSim.knobDeg));
+    fanSim.knobNode.quaternion.copy(fanSim.knobBaseQuat).multiply(fanSim.tmpQuat);
+  }
+}
+
+function updateAirflowGeometry(dt) {
+  if (!fanSim || !fanSim.airflow) return;
+  const af = fanSim.airflow;
+  const speedNorm = Math.min(1.0, fanSim.omega / fanSim.maxRadPerSec);
+  const visibleFactor = speedNorm * Math.max(0.0, 1.0 - currentSlider * 18.0);
+
+  if (visibleFactor < 0.015) {
+    af.group.visible = false;
+    return;
+  }
+  af.group.visible = true;
+  af.ptMat.opacity = 0.22 + 0.60 * visibleFactor;
+  af.lnMat.opacity = 0.16 + 0.46 * visibleFactor;
+
+  const flowRate = 0.18 + 0.92 * speedNorm; // cycles per second along entire turbo path
+  const tailDu = 0.022 + 0.036 * speedNorm;
+  const n = af.count;
+
+  for (let i = 0; i < n; i++) {
+    let u = (af.phases[i] + dt * flowRate * af.speedJitter[i]) % 1.0;
+    af.phases[i] = u;
+
+    const ang = af.laneAngles[i];
+    const rf = af.radFracs[i];
+    evalAirflowPos(af, u, ang, rf, af.tmpHead);
+    const uTail = Math.max(0.0, u - tailDu);
+    evalAirflowPos(af, uTail, ang, rf, af.tmpTail);
+
+    // Smooth fade-in at suction start, bright inside/exhaust, fade-out at top plume
+    const fadeIn = Math.min(1.0, u / 0.12);
+    const fadeOut = Math.min(1.0, (1.0 - u) / 0.16);
+    const alpha = fadeIn * fadeOut;
+
+    // Color progression: warm smoky-white solder fume at intake -> crisp aerodynamic cyan-white through impeller & exhaust!
+    const cool = Math.min(1.0, Math.max(0.0, (u - 0.28) / 0.36));
+    const rCol = (0.94 - 0.34 * cool) * alpha;
+    const gCol = (0.94 - 0.06 * cool) * alpha;
+    const bCol = (0.96 + 0.04 * cool) * alpha;
+
+    const pi = i * 3;
+    af.ptPositions[pi + 0] = af.tmpHead.x;
+    af.ptPositions[pi + 1] = af.tmpHead.y;
+    af.ptPositions[pi + 2] = af.tmpHead.z;
+    af.ptColors[pi + 0] = rCol;
+    af.ptColors[pi + 1] = gCol;
+    af.ptColors[pi + 2] = bCol;
+
+    const li = i * 6;
+    af.lnPositions[li + 0] = af.tmpTail.x;
+    af.lnPositions[li + 1] = af.tmpTail.y;
+    af.lnPositions[li + 2] = af.tmpTail.z;
+    af.lnPositions[li + 3] = af.tmpHead.x;
+    af.lnPositions[li + 4] = af.tmpHead.y;
+    af.lnPositions[li + 5] = af.tmpHead.z;
+    // Tail dimmer than head for directional flow feel!
+    af.lnColors[li + 0] = rCol * 0.22;
+    af.lnColors[li + 1] = gCol * 0.22;
+    af.lnColors[li + 2] = bCol * 0.22;
+    af.lnColors[li + 3] = rCol * 0.92;
+    af.lnColors[li + 4] = gCol * 0.92;
+    af.lnColors[li + 5] = bCol * 0.92;
+  }
+
+  af.ptGeo.attributes.position.needsUpdate = true;
+  af.ptGeo.attributes.color.needsUpdate = true;
+  af.lnGeo.attributes.position.needsUpdate = true;
+  af.lnGeo.attributes.color.needsUpdate = true;
+}
+
+function stepFanSim(dt) {
+  if (!fanSim) return;
+  const targetOmega = fanSim.powered
+    ? (fanSim.throttle > 0.02 ? (0.12 + 0.88 * fanSim.throttle) * fanSim.maxRadPerSec : 0.0)
+    : 0.0;
+  // Realistic brushless inertia: faster spool-up, smooth FDB bearing coast-down
+  const tau = targetOmega > fanSim.omega ? 0.45 : 0.95;
+  fanSim.omega += (targetOmega - fanSim.omega) * Math.min(1.0, dt / tau);
+  if (!fanSim.powered && fanSim.omega < 0.05) fanSim.omega = 0.0;
+
+  fanSim.rotorAngle += fanSim.spinSign * fanSim.omega * dt;
+
+  // Smooth aircraft safety cover, toggle lever & LEGO potentiometer knob animations
+  const targetCover = fanSim.powered ? fanSim.coverOpenDeg : fanSim.coverClosedDeg;
+  const targetLever = fanSim.powered ? fanSim.leverOnDeg : fanSim.leverOffDeg;
+  const targetKnob = fanSim.knobMinDeg + (fanSim.knobMaxDeg - fanSim.knobMinDeg) * fanSim.throttle;
+  const kAnim = Math.min(1.0, dt * 11.0);
+  fanSim.coverDeg += (targetCover - fanSim.coverDeg) * kAnim;
+  fanSim.leverDeg += (targetLever - fanSim.leverDeg) * kAnim;
+  fanSim.knobDeg += (targetKnob - fanSim.knobDeg) * kAnim;
+
+  applyFanTransforms();
+  updateAirflowGeometry(dt);
+  updateFanHUD();
+}
+
 // Expose debug hook for automated studio captures
 window.__COPERLEO_VIEWER__ = {
-  setView(camPos, target, sliderVal = 0, lightVal = 1, xray = false, tiltDeg = null) {
+  setView(camPos, target, sliderVal = 0, lightVal = 1, xray = false, tiltDeg = null, hoistDrop = null, fanState = null) {
     if (!camera || !controls) return;
     camera.position.set(camPos[0], camPos[1], camPos[2]);
     controls.target.set(target[0], target[1], target[2]);
@@ -1427,6 +2212,25 @@ window.__COPERLEO_VIEWER__ = {
       tiltRig.targetAngleDeg = tiltDeg;
       applyTiltAngle();
       updateTiltHUD();
+    }
+    if (hoistRig && hoistDrop !== null) {
+      hoistRig.animating = false;
+      hoistRig.drop = hoistDrop;
+      hoistRig.targetDrop = hoistDrop;
+      applyHoistDrop(hoistDrop, false);
+      updateHoistHUD();
+    }
+    if (fanSim && fanState !== null) {
+      fanSim.powered = Boolean(fanState.powered ?? true);
+      fanSim.throttle = typeof fanState.throttle === 'number' ? fanState.throttle : 0.78;
+      fanSim.omega = fanSim.powered ? (0.12 + 0.88 * fanSim.throttle) * fanSim.maxRadPerSec : 0;
+      fanSim.coverDeg = fanSim.powered ? fanSim.coverOpenDeg : fanSim.coverClosedDeg;
+      fanSim.leverDeg = fanSim.powered ? fanSim.leverOnDeg : fanSim.leverOffDeg;
+      fanSim.knobDeg = fanSim.knobMinDeg + (fanSim.knobMaxDeg - fanSim.knobMinDeg) * fanSim.throttle;
+      if (fanSim.syncLight) applyLightState(fanSim.powered ? 1 : 0);
+      applyFanTransforms();
+      updateAirflowGeometry(fanState.dt ?? 0.25);
+      updateFanHUD();
     }
     renderer.render(scene, camera);
   },

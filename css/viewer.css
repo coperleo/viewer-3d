@@ -395,6 +395,42 @@ html, body {
 .tilt-readout {
   min-width: 42px;
 }
+.ctrl-fan {
+  gap: 7px;
+}
+.fan-slider {
+  width: clamp(82px, 16vw, 140px);
+}
+.fan-readout {
+  min-width: 60px;
+  text-align: right;
+  letter-spacing: 0.02em;
+}
+.ctrl-hoist {
+  gap: 7px;
+}
+.hoist-btn {
+  padding: 4px 9px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.hoist-btn:hover {
+  color: #fff;
+}
+.hoist-btn.active {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.18);
+}
 
 /* ── 3-Position Relay Light Switch ── */
 .relay-label {

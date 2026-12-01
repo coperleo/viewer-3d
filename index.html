@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/viewer.css?v=2.3" />
+  <link rel="stylesheet" href="./css/viewer.css?v=2.5" />
   <script type="importmap">
   {
     "imports": {
@@ -111,12 +111,26 @@
         <input id="slider-tilt" class="explode-slider tilt-slider" type="range" min="-180" max="180" value="36" aria-label="Inclinazione lampada" />
         <span id="tilt-val" class="ctrl-readout tilt-readout">+36°</span>
       </div>
+
+      <!-- Optional Motorized Hoist / Height Preset Control (v2.4) -->
+      <div id="ctrl-hoist" class="ctrl-group ctrl-hoist hidden">
+        <span class="relay-label" title="Altezza motorizzata (Routine Alexa)">QUOTA</span>
+        <div id="hoist-presets" class="relay-switch" role="group" aria-label="Altezze lampadario"></div>
+      </div>
+
+      <!-- Optional Turbo Fan Virtual Potentiometer & Aircraft Switch Control (v2.5) -->
+      <div id="ctrl-fan" class="ctrl-group ctrl-fan hidden">
+        <button id="btn-fan-power" class="ctrl-pill-btn active" type="button" title="Accendi o spegni l'aspiratore (puoi cliccare anche la sicura rossa 3D!)">⏻ ON</button>
+        <span class="relay-label" title="Potenziometro virtuale regime turbina">POT</span>
+        <input id="slider-fan" class="explode-slider fan-slider" type="range" min="0" max="100" value="72" aria-label="Potenziometro velocità ventola" />
+        <span id="fan-val" class="ctrl-readout fan-readout">5180 RPM</span>
+      </div>
     </div>
 
     <!-- Discreet Copyright Watermark -->
     <div id="watermark" class="watermark">© Coperleo · Solo visione dimostrativa</div>
   </div>
 
-  <script type="module" src="./js/viewer.js?v=2.3"></script>
+  <script type="module" src="./js/viewer.js?v=2.5"></script>
 </body>
 </html>

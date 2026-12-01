@@ -1,0 +1,382 @@
+{
+  "slug": "lampadario-mattoncino-smart",
+  "version": 1,
+  "title": "Lampadario Mattoncino Motorizzato Smart (Alexa)",
+  "subtitle": "Sospensione motorizzata Pico W + 28BYJ-48 · Hub ESP32-C3 RGBW Hue · Proiezione piramidale 3D",
+  "hints": "Usa ALTA / MEDIA / BASSA per simulare le routine Alexa · Trascina per ruotare · ESPLODI o Raggi X",
+  "accent": "#ffffff",
+  "poster": "poster.webp",
+  "model": "model.glb",
+  "copyright": "© 2026 Vincenzo D'Ambrosio (Coperleo) · Solo visione dimostrativa",
+  "exposure": 1.14,
+  "envIntensity": 0.9,
+  "studioLightScale": 0.92,
+  "gridY": -1.66,
+  "deskPlane": {
+    "radius": 2.6,
+    "color": "#10141c",
+    "opacity": 0.92
+  },
+  "camera": {
+    "position": [
+      2.05,
+      -0.08,
+      3.85
+    ],
+    "target": [
+      0.0,
+      -0.32,
+      0.0
+    ],
+    "fov": 36,
+    "minDistance": 0.85,
+    "maxDistance": 7.5
+  },
+  "lightControl": "single",
+  "defaultLightState": 1,
+  "xrayKeepOpaque": [
+    "strip_led_rgbw",
+    "elettronica_hub",
+    "elettronica_soffitto",
+    "uln_leds",
+    "motore_28byj48",
+    "diffusori_perimetrali",
+    "diffusori_anelli",
+    "cavo_trecciato_led"
+  ],
+  "hoistRig": {
+    "travelY": 0.72,
+    "durationSec": 1.85,
+    "defaultPreset": 0,
+    "presets": [
+      {
+        "id": "alta",
+        "label": "ALTA · STANZA",
+        "shortLabel": "ALTA",
+        "drop": 0.0,
+        "lightColor": "#ffd9a8",
+        "emissive": "#ffdfb0",
+        "intensityScale": 0.72,
+        "poolScale": 1.38,
+        "poolOpacity": 0.44,
+        "desc": "Routine Alexa «Illumina la stanza»: plafoniera alta vicino al soffitto, luce più calda e diffusa."
+      },
+      {
+        "id": "media",
+        "label": "MEDIA",
+        "shortLabel": "MEDIA",
+        "drop": 0.5,
+        "lightColor": "#ffe9c8",
+        "emissive": "#ffedd0",
+        "intensityScale": 0.9,
+        "poolScale": 1.1,
+        "poolOpacity": 0.66,
+        "desc": "Altezza intermedia bilanciata (50% corsa argano)."
+      },
+      {
+        "id": "bassa",
+        "label": "BASSA · SCRIVANIA",
+        "shortLabel": "BASSA",
+        "drop": 1.0,
+        "lightColor": "#eef4ff",
+        "emissive": "#f4f7ff",
+        "intensityScale": 1.18,
+        "poolScale": 0.78,
+        "poolOpacity": 0.94,
+        "desc": "Routine Alexa «Focalizza sulla scrivania»: scende al minimo con piena potenza e componente blu aggiunta."
+      }
+    ],
+    "movingNodes": [
+      "plafoniera_telaio",
+      "mattoncini_angolo",
+      "strip_led_rgbw",
+      "diffusori_perimetrali",
+      "diffusori_anelli",
+      "cavi_sospensione_piramide",
+      "cavo_trecciato_led",
+      "hub_mattoncino",
+      "hub_coperchio",
+      "elettronica_hub"
+    ],
+    "shaftNode": "albero_argano",
+    "shaftAxis": "x",
+    "shaftTurns": 14.0,
+    "ulnLedNode": "uln_leds",
+    "nylonLines": [
+      {
+        "top": [
+          -0.1578,
+          0.6438,
+          -0.0
+        ],
+        "bot": [
+          -0.1516,
+          0.0453,
+          -0.0
+        ]
+      },
+      {
+        "top": [
+          0.1578,
+          0.6438,
+          -0.0
+        ],
+        "bot": [
+          0.1516,
+          0.0453,
+          -0.0
+        ]
+      }
+    ],
+    "redWires": [
+      {
+        "top": [
+          -0.0875,
+          0.65,
+          0.2937
+        ],
+        "bot": [
+          -0.0125,
+          0.0547,
+          0.025
+        ],
+        "side": -1.0,
+        "loopScale": 1.0
+      },
+      {
+        "top": [
+          -0.0625,
+          0.65,
+          0.2937
+        ],
+        "bot": [
+          0.0125,
+          0.0547,
+          0.025
+        ],
+        "side": -0.78,
+        "loopScale": 0.84
+      }
+    ]
+  },
+  "lights": [
+    {
+      "id": "CHANDELIER_RGBW",
+      "label": "Footprint LED 12V RGBW (Perimetro + 3 Anelli)",
+      "attachHoist": true,
+      "meshes": [
+        {
+          "name": "diffusori_perimetrali",
+          "emissive": "#ffdfb0",
+          "intensity": 2.45
+        },
+        {
+          "name": "diffusori_anelli",
+          "emissive": "#ffdfb0",
+          "intensity": 2.55
+        },
+        {
+          "name": "strip_led_rgbw",
+          "material": "led_smd_warm",
+          "emissive": "#ffe3a0",
+          "intensity": 3.2
+        },
+        {
+          "name": "strip_led_rgbw",
+          "material": "led_smd_rgb",
+          "emissive": "#d6e4ff",
+          "intensity": 2.2
+        }
+      ],
+      "color": "#ffd9a8",
+      "intensity": 2.5,
+      "distance": 4.2,
+      "decay": 1.5,
+      "position": [
+        0.0,
+        -0.675,
+        0.0
+      ],
+      "explode": [
+        0.0,
+        -0.82,
+        0.0
+      ],
+      "spotTarget": [
+        0.0,
+        -1.66,
+        0.0
+      ],
+      "spotIntensity": 8.0,
+      "spotDistance": 4.8,
+      "spotAngle": 1.02,
+      "spotPenumbra": 0.78,
+      "spotDecay": 1.2,
+      "halo": false,
+      "neonTube": {
+        "length": 1.28,
+        "color": "#ffe8c6",
+        "count": 9,
+        "coreSize": 0.36,
+        "coreOpacity": 0.18,
+        "wideSize": 0.88,
+        "wideOpacity": 0.08
+      },
+      "floorPool": {
+        "x": 0.0,
+        "y": -1.66,
+        "z": 0.0,
+        "sizeX": 2.2,
+        "sizeZ": 1.55,
+        "color": "#ffe2b8",
+        "opacity": 0.65
+      }
+    }
+  ],
+  "parts": {
+    "plafoniera_telaio": {
+      "explode": [
+        0.0,
+        -0.36,
+        0.0
+      ],
+      "label": "Telaio Plafoniera Mattoncino 2×4 (443×223 mm)",
+      "desc": "Struttura principale stampata in 3D in due metà simmetriche di PLA nero (unite da clip bianche a incastro), con 3 alloggiamenti circolari centrali e 4 canaline superiori per il passaggio ordinato dei cavi LED."
+    },
+    "mattoncini_angolo": {
+      "explode": [
+        0.0,
+        -0.22,
+        0.0
+      ],
+      "label": "4 Mattoncini Angolari 2×2 (Punti di Sospensione)",
+      "desc": "Quattro piccoli blocchi 2×2 con stud incastonati sui quattro spigoli della plafoniera: ancorano i 4 tiranti in nylon che convergono verso il mattoncino centrale ricreando la 'proiezione' luminosa."
+    },
+    "strip_led_rgbw": {
+      "explode": [
+        0.0,
+        -0.5,
+        0.0
+      ],
+      "label": "Striscia LED 12V RGBW 5050 (Canali W · R · B)",
+      "desc": "Striscia LED a 5 fili (+12V comune + W, R, G, B) tagliata e saldata su misura lungo il perimetro e nei 3 anelli interni. Il canale Verde resta libero mentre Bianco Caldo, Rosso e Blu vengono miscelati dai 3 MOSFET per variare temperatura colore e potenza."
+    },
+    "diffusori_perimetrali": {
+      "explode": [
+        0.0,
+        -0.66,
+        0.0
+      ],
+      "label": "Diffusori Perimetrali Bianchi (2 Metà)",
+      "desc": "Cornice opale in PLA bianco traslucido stampata in due metà simmetriche: diffonde uniformemente la luce della striscia perimetrale senza lasciare punti caldi."
+    },
+    "diffusori_anelli": {
+      "explode": [
+        0.0,
+        -0.82,
+        0.0
+      ],
+      "label": "3 Diffusori Circolari Interni (O O O)",
+      "desc": "I tre anelli opali caratteristici della parte inferiore del mattoncino: insieme alla cornice formano la firma luminosa che si avvicina o si allontana dalla scrivania."
+    },
+    "cavi_sospensione_piramide": {
+      "explode": [
+        0.0,
+        -0.05,
+        0.46
+      ],
+      "label": "4 Tiranti in Nylon a Proiezione Piramidale",
+      "desc": "Quattro fili in nylon trasparente tesi dagli spigoli dell'hub elettronico centrale ai 4 mattoncini angolari della plafoniera: sostengono il lampadario in perfetta bolla materializzando l'idea progettuale del mattoncino piccolo che 'si proietta' in quello grande."
+    },
+    "cavo_trecciato_led": {
+      "explode": [
+        0.0,
+        -0.05,
+        -0.44
+      ],
+      "label": "Cavo Trecciato Nero 4 Poli (+12V, W, R, B)",
+      "desc": "Treccia nera a 4 conduttori che porta il +12V comune e i tre canali PWM pilotati dai MOSFET (Bianco, Rosso, Blu) dall'hub centrale fino al ponte centrale della plafoniera."
+    },
+    "hub_mattoncino": {
+      "explode": [
+        0.0,
+        0.06,
+        0.0
+      ],
+      "label": "Mattoncino Hub Centrale 2×4 (Elettronica Luce)",
+      "desc": "Mattoncino sospeso a metà altezza che sale e scende solidale al lampadario: racchiude ESP32-C3, driver 3 MOSFET e convertitore DC-DC, fungendo da nodo ottico e strutturale della proiezione piramidale."
+    },
+    "hub_coperchio": {
+      "explode": [
+        0.42,
+        0.06,
+        0.0
+      ],
+      "label": "Parete Laterale Removibile Hub Centrale",
+      "desc": "Sportellino a incastro (parete_hub.3mf) sul fianco destro del mattoncino centrale per accedere rapidamente a ESP32-C3, scheda MOSFET e cablaggi."
+    },
+    "elettronica_hub": {
+      "explode": [
+        -0.48,
+        0.06,
+        0.0
+      ],
+      "label": "Elettronica Hub: ESP32-C3 + 3 MOSFET + Buck 12V→5V",
+      "desc": "Unità di controllo luce riconosciuta da Alexa come lampadina Philips Hue: l'ESP32-C3 alimentato a 5V dal DC-DC buck regola via PWM i 3 MOSFET di potenza sui canali Bianco Caldo, Rosso e Blu della striscia 12V."
+    },
+    "soffitto_base": {
+      "explode": [
+        0.0,
+        0.34,
+        0.0
+      ],
+      "label": "Gruppo Soffitto Compensato per Mansarda + Guide Filo",
+      "desc": "Base a mattoncino 2×4 con flangia superiore inclinata su misura per compensare la pendenza del soffitto mansardato, integrata con i due condotti curvi a 90° (ingrana_1) e il telaio posteriore porta-motore (ingrana_2)."
+    },
+    "albero_argano": {
+      "explode": [
+        0.0,
+        0.18,
+        0.34
+      ],
+      "label": "Albero Argano Rotante (Doppio Avvolgimento)",
+      "desc": "Albero orizzontale calettato direttamente sul perno del motore 28BYJ-48: ruotando avvolge o svolge simultaneamente i due fili in nylon verticali facendo salire o scendere l'intero lampadario in perfetta orizzontalità."
+    },
+    "motore_28byj48": {
+      "explode": [
+        -0.52,
+        0.34,
+        0.08
+      ],
+      "label": "Motore Passo-Passo 28BYJ-48 (Riduzione Interna 1:64)",
+      "desc": "Stepper unipolare a 5 fili comandato dal driver ULN2003 (pin GP18–21 del Pico W): la riduzione interna 1:64 offre coppia elevata per sollevare la lampada e tenuta statica a bobine spente (zero consumi e zero ronzii a fermo)."
+    },
+    "elettronica_soffitto": {
+      "explode": [
+        0.0,
+        0.46,
+        0.46
+      ],
+      "label": "Raspberry Pi Pico W + Driver ULN2003 (Dispositivo Alexa 'Gru')",
+      "desc": "Secondo microcontrollore fissato al soffitto: espone il dispositivo 'Gru' ad Alexa tramite Espalexa (emulando una lampada dimmerabile la cui luminosità 0–255 diventa quota 0–40.000 step salvata in EEPROM)."
+    },
+    "uln_leds": {
+      "explode": [
+        0.0,
+        0.46,
+        0.46
+      ],
+      "label": "4 LED Rossi di Fase Driver ULN2003",
+      "desc": "I quattro LED SMD del driver ULN2003 lampeggiano in sequenza durante la rotazione dello stepper 28BYJ-48 e si spengono automaticamente a fine corsa grazie a myStepper.disableOutputs()."
+    },
+    "copertura_trasparente": {
+      "explode": [
+        0.0,
+        0.76,
+        0.54
+      ],
+      "label": "Copertura Trasparente Elettronica Soffitto",
+      "desc": "Guscio superiore trasparente (copertura.3mf) sagomato sull'inclinazione della mansarda: protegge Raspberry Pi Pico W e ULN2003 lasciando completamente a vista circuiti, cablaggi e i 4 LED rossi di stato."
+    }
+  }
+}
