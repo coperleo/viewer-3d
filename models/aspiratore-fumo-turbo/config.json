@@ -1,0 +1,272 @@
+{
+  "slug": "aspiratore-fumo-turbo",
+  "version": 1,
+  "title": "Aspiratore Fumi Turbo Garrett — Motore HDD & Plancia LEGO",
+  "subtitle": "Turbo 3D con motore brushless HDD · Interruttore elicottero LED · Potenziometro virtuale & flusso aria live",
+  "hints": "Usa il potenziometro virtuale e l'interruttore rosso · Ruota 360° · Esploso 16 parti · Raggi X",
+  "accent": "#ffffff",
+  "poster": "poster.webp",
+  "model": "model.glb",
+  "copyright": "© 2026 Vincenzo D'Ambrosio (Coperleo) · Solo visione dimostrativa",
+  "exposure": 1.14,
+  "envIntensity": 0.85,
+  "studioLightScale": 1.08,
+  "gridY": -0.525,
+  "deskPlane": {
+    "radius": 1.95,
+    "color": "#0e121a",
+    "opacity": 0.9
+  },
+  "lights": [
+    {
+      "id": 1,
+      "label": "LED Rosso Interruttore",
+      "position": [
+        0.3857,
+        -0.1668,
+        0.465
+      ],
+      "explode": [
+        0.44,
+        0.54,
+        0.72
+      ],
+      "color": "#ff2230",
+      "intensity": 1.85,
+      "distance": 0.85,
+      "decay": 2.0,
+      "halo": true,
+      "haloScale": 0.2,
+      "haloOpacity": 0.82,
+      "meshes": [
+        {
+          "name": "levetta_interruttore",
+          "material": "switch_red_led",
+          "emissive": "#ff1e2d",
+          "intensity": 4.2
+        }
+      ]
+    }
+  ],
+  "fanSim": {
+    "rotorNode": "girante_turbo",
+    "rotorAxis": "z",
+    "spinSign": -1,
+    "maxRpm": 7200,
+    "maxRadPerSec": 46.0,
+    "defaultPowered": true,
+    "defaultThrottle": 0.72,
+    "coverNode": "coperchio_elicottero",
+    "coverOpenDeg": -58.0,
+    "coverClosedDeg": 0.0,
+    "leverNode": "levetta_interruttore",
+    "leverOnDeg": -24.0,
+    "leverOffDeg": 22.0,
+    "knobNode": "manopola_potenziometro",
+    "knobMinDeg": 135.0,
+    "knobMaxDeg": -135.0,
+    "syncLight": true,
+    "airflow": {
+      "intakeMouth": [
+        -0.4526,
+        0.0344,
+        0.5855
+      ],
+      "intakeCollar": [
+        -0.3247,
+        0.0935,
+        0.31
+      ],
+      "rotorCenter": [
+        -0.3247,
+        0.0935,
+        -0.123
+      ],
+      "voluteRadius": 0.2755,
+      "outletCollar": [
+        -0.6612,
+        0.6323,
+        0.2026
+      ],
+      "outletTip": [
+        -0.7498,
+        1.1046,
+        0.1337
+      ],
+      "particleCount": 140
+    }
+  },
+  "camera": {
+    "position": [
+      -0.95,
+      0.56,
+      3.05
+    ],
+    "target": [
+      -0.08,
+      0.22,
+      0.04
+    ],
+    "fov": 35,
+    "minDistance": 0.75,
+    "maxDistance": 6.5
+  },
+  "xrayKeepOpaque": [
+    "girante_turbo",
+    "motore_hdd",
+    "scheda_driver_bldc",
+    "potenziometro_b103",
+    "levetta_interruttore",
+    "coperchio_elicottero",
+    "connettori_e_cavi"
+  ],
+  "parts": {
+    "chiocciola_superiore": {
+      "explode": [
+        -0.18,
+        0.04,
+        0.5
+      ],
+      "label": "Chiocciola Compressore Garrett (PLA Nero · 3D)",
+      "desc": "Carcassa a spirale centrifuga (voluta) ispirata a un turbocompressore Garrett, ridimensionata in Fusion 360 con imbocchi da Ø 100 mm per i tubi flessibili in alluminio."
+    },
+    "carcassa_inferiore": {
+      "explode": [
+        -0.18,
+        0.04,
+        -0.68
+      ],
+      "label": "Carcassa Posteriore & Flangia HDD (PLA Blu · 3D)",
+      "desc": "Piastra posteriore con 6 asole flangiate M3 e sede centrale calibrata sull'albero motore dell'hard disk da 3,5 pollici montato direttamente alle spalle del turbo."
+    },
+    "girante_turbo": {
+      "explode": [
+        -0.18,
+        0.04,
+        -0.34
+      ],
+      "label": "Girante Centrifuga 12 Pale (PLA Blu · Animata Live)",
+      "desc": "Rotore centrifugo a 12 pale curve calettato sul mozzo da Ø 25 mm del motore brushless dell'hard disk: aspira assialmente i fumi di saldatura e li espelle tangenzialmente verso lo scarico."
+    },
+    "viteria_flangia": {
+      "explode": [
+        -0.18,
+        0.04,
+        0.08
+      ],
+      "label": "Viteria Flangia Perimetrale (6× M3 Esagonali)",
+      "desc": "Sei viti cilindriche nere M3 con dadi posteriori che serrano ermeticamente la chiocciola superiore sulla carcassa inferiore blu lungo la corona esagonale."
+    },
+    "motore_hdd": {
+      "explode": [
+        -0.18,
+        0.04,
+        -1.14
+      ],
+      "label": "Hard Disk 3,5\" con Motore Brushless Trifase in Sede",
+      "desc": "Scocca in alluminio di un vecchio hard disk da 3,5\" conservata integra per sfruttare il suo motore brushless trifase sensorless e il cuscinetto fluidodinamico (FDB) silenziosissimo ad alti giri."
+    },
+    "supporto_turbo": {
+      "explode": [
+        -0.18,
+        -0.54,
+        -0.58
+      ],
+      "label": "Supporto da Scrivania a U (supporto.3mf · PLA Nero)",
+      "desc": "Culla stampata in 3D che sostiene verticalmente il blocco turbo + hard disk sul banco di lavoro, isolando le vibrazioni e mantenendo l'imbocco orientato verso il saldatore."
+    },
+    "tubo_aspirazione": {
+      "explode": [
+        -0.22,
+        0.04,
+        1.12
+      ],
+      "label": "Tubo Flessibile Aspirazione Alluminio (Ø 100 mm)",
+      "desc": "Condotto estensibile corrugato in alluminio fissato con fascetta sul raccordo assiale: permette di posizionare la bocca di aspirazione a pochi centimetri dalla punta del saldatore."
+    },
+    "tubo_scarico": {
+      "explode": [
+        -0.4,
+        0.66,
+        0.14
+      ],
+      "label": "Tubo Flessibile Scarico Fumi verso Finestra (Ø 100 mm)",
+      "desc": "Condotto tangenziale superiore che convoglia i fumi di flussante espulsi dalla voluta centrifuga fino all'adattatore 3D agganciato alla finestra."
+    },
+    "plancia_controllo": {
+      "explode": [
+        0.44,
+        0.0,
+        0.12
+      ],
+      "label": "Plancia di Comando Stile Mattoncino LEGO 45° (PLA Blu)",
+      "desc": "Scocca inclinata a 45° ispirata a un mattoncino LEGO con borchia superiore, guide interne da 1,8 mm per la scheda driver BLDC e fori laterali per i connettori estraibili."
+    },
+    "manopola_potenziometro": {
+      "explode": [
+        0.44,
+        0.22,
+        0.84
+      ],
+      "label": "Manopola Potenziometro Stile Mattoncino LEGO (dot · Ruota Live!)",
+      "desc": "Borchia tonda stampata in 3D calettata sull'albero del potenziometro esterno per regolare fluidamente il regime della turbina dal minimo fino a 7.200 RPM.",
+      "cycleThrottle": true
+    },
+    "corpo_interruttore": {
+      "explode": [
+        0.44,
+        0.38,
+        0.56
+      ],
+      "label": "Corpo Interruttore & Piastra Fissaggio Pannello",
+      "desc": "Gruppo meccanico a pannello con ghiera esagonale cromata, piastra nera di battuta e terminali posteriori saldati sulla linea 12 V DC."
+    },
+    "levetta_interruttore": {
+      "explode": [
+        0.44,
+        0.54,
+        0.72
+      ],
+      "label": "Interruttore a Levetta con LED Rosso (Clicca per ON/OFF!)",
+      "desc": "Interruttore SPST a levetta metallica con LED rosso integrato nella punta che illumina dall'interno la sicura traslucida quando l'alimentazione 12 V è attiva.",
+      "toggleFan": true
+    },
+    "coperchio_elicottero": {
+      "explode": [
+        0.44,
+        0.74,
+        0.94
+      ],
+      "label": "Coperchio Sicura Rosso Stile Elicottero (Clicca per ON/OFF!)",
+      "desc": "Protezione basculante in policarbonato rosso traslucido stile aeronautico/elicottero: si solleva per armare l'aspiratore e si richiude abbassando automaticamente la levetta in posizione OFF.",
+      "toggleFan": true
+    },
+    "scheda_driver_bldc": {
+      "explode": [
+        0.44,
+        -0.46,
+        -0.26
+      ],
+      "label": "Scheda Driver Inverter BLDC Trifase Sensorless (7–12 V DC)",
+      "desc": "Micro-inverter trifase sensorless (serie JY01, 7–12 V DC) alloggiato verticalmente nelle guide interne da 1,8 mm: converte i 12 V continui in 3 fasi modulate PWM (U, V, W) con rilevamento Back-EMF."
+    },
+    "potenziometro_b103": {
+      "explode": [
+        0.44,
+        -0.36,
+        0.46
+      ],
+      "label": "Potenziometro Lineare B103 (10 kΩ) Esternalizzato",
+      "desc": "Potenziometro originale dissaldato dalla scheda driver BLDC, prolungato con cavetto piatto 3 poli e fissato a caldo sotto il piano inclinato della plancia."
+    },
+    "connettori_e_cavi": {
+      "explode": [
+        0.14,
+        -0.82,
+        -0.18
+      ],
+      "label": "Connettore Aeronautico GX16, Presa DC 5,5×2,1 mm & Cablaggio",
+      "desc": "Connettori laterali a sgancio rapido: presa aeronautica metallica zigrinata GX16 per le 3 fasi (U, V, W) verso il motore HDD e jack DC 12 V con morsettiera interna a vite."
+    }
+  }
+}
