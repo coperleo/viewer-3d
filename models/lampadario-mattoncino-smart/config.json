@@ -1,6 +1,6 @@
 {
   "slug": "lampadario-mattoncino-smart",
-  "version": 1,
+  "version": 2,
   "title": "Lampadario Mattoncino Motorizzato Smart (Alexa)",
   "subtitle": "Sospensione motorizzata Pico W + 28BYJ-48 · Hub ESP32-C3 RGBW Hue · Proiezione piramidale 3D",
   "hints": "Usa ALTA / MEDIA / BASSA per simulare le routine Alexa · Trascina per ruotare · ESPLODI o Raggi X",
@@ -167,29 +167,31 @@
       "meshes": [
         {
           "name": "diffusori_perimetrali",
-          "emissive": "#ffdfb0",
-          "intensity": 2.45
+          "material": "diffuser_opal",
+          "emissive": "#ffe4b8",
+          "intensity": 1.95
         },
         {
           "name": "diffusori_anelli",
-          "emissive": "#ffdfb0",
-          "intensity": 2.55
+          "material": "diffuser_opal",
+          "emissive": "#ffe4b8",
+          "intensity": 2.05
         },
         {
           "name": "strip_led_rgbw",
           "material": "led_smd_warm",
           "emissive": "#ffe3a0",
-          "intensity": 3.2
+          "intensity": 3.0
         },
         {
           "name": "strip_led_rgbw",
           "material": "led_smd_rgb",
           "emissive": "#d6e4ff",
-          "intensity": 2.2
+          "intensity": 2.0
         }
       ],
       "color": "#ffd9a8",
-      "intensity": 2.5,
+      "intensity": 2.4,
       "distance": 4.2,
       "decay": 1.5,
       "position": [
@@ -207,20 +209,20 @@
         -1.66,
         0.0
       ],
-      "spotIntensity": 8.0,
+      "spotIntensity": 7.8,
       "spotDistance": 4.8,
       "spotAngle": 1.02,
       "spotPenumbra": 0.78,
       "spotDecay": 1.2,
       "halo": false,
       "neonTube": {
-        "length": 1.28,
+        "length": 1.18,
         "color": "#ffe8c6",
-        "count": 9,
-        "coreSize": 0.36,
-        "coreOpacity": 0.18,
-        "wideSize": 0.88,
-        "wideOpacity": 0.08
+        "count": 7,
+        "coreSize": 0.28,
+        "coreOpacity": 0.09,
+        "wideSize": 0.76,
+        "wideOpacity": 0.045
       },
       "floorPool": {
         "x": 0.0,
@@ -268,7 +270,7 @@
         0.0
       ],
       "label": "Diffusori Perimetrali Bianchi (2 Metà)",
-      "desc": "Cornice opale in PLA bianco traslucido stampata in due metà simmetriche: diffonde uniformemente la luce della striscia perimetrale senza lasciare punti caldi."
+      "desc": "Cornice opale a singolo layer in PLA bianco traslucido stampata in due metà simmetriche a filo del telaio nero: diffonde uniformemente la luce della striscia perimetrale senza punti caldi."
     },
     "diffusori_anelli": {
       "explode": [
@@ -277,7 +279,7 @@
         0.0
       ],
       "label": "3 Diffusori Circolari Interni (O O O)",
-      "desc": "I tre anelli opali caratteristici della parte inferiore del mattoncino: insieme alla cornice formano la firma luminosa che si avvicina o si allontana dalla scrivania."
+      "desc": "I tre anelli opali a filo della faccia inferiore del mattoncino: insieme alla cornice formano la firma luminosa che si avvicina o si allontana dalla scrivania."
     },
     "cavi_sospensione_piramide": {
       "explode": [
