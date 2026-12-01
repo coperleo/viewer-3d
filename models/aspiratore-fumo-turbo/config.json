@@ -1,6 +1,6 @@
 {
   "slug": "aspiratore-fumo-turbo",
-  "version": 2,
+  "version": 3,
   "title": "Aspiratore Fumi Turbo Garrett — Motore HDD & Plancia LEGO",
   "subtitle": "Turbo 3D con motore brushless HDD · Interruttore elicottero LED · Potenziometro virtuale & flusso aria live",
   "hints": "Usa il potenziometro virtuale e l'interruttore rosso · Ruota 360° · Esploso 16 parti · Raggi X",
@@ -169,11 +169,11 @@
     "supporto_turbo": {
       "explode": [
         -0.18,
-        -0.54,
-        -0.58
+        0.04,
+        -1.52
       ],
-      "label": "Supporto da Scrivania a U (supporto.3mf · PLA Nero)",
-      "desc": "Culla stampata in 3D che sostiene verticalmente il blocco turbo + hard disk sul banco di lavoro, isolando le vibrazioni e mantenendo l'imbocco orientato verso il saldatore."
+      "label": "Distanziatore a U Salvamotore HDD (supporto.3mf · PLA Nero)",
+      "desc": "Collare distanziatore a U stampato in 3D montato attorno al perimetro dell'hard disk sul retro della chiocciola: permette di appoggiare il turbo a terra o sul banco scaricando tutto il peso sulla plastica anziché sull'HDD."
     },
     "tubo_aspirazione": {
       "explode": [
