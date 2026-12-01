@@ -1,8 +1,8 @@
 {
   "slug": "pulsantiera-depuratore-smart",
-  "version": 3,
+  "version": 4,
   "title": "Pulsantiera Depuratore Smart & Sonda Allagamento",
-  "subtitle": "Scocca 45° · 6 pulsanti · DHT11 · Mammut 4p interni · RJ45 Cat5e · Sonda a filo pavimento",
+  "subtitle": "Scocca 45° · 6 pulsanti · DHT22 · Mammut 4p interni · RJ45 Cat5e · Sonda a filo pavimento",
   "hints": "Trascina per ruotare · Rotella per zoom · Esploso, Raggi X e LED ON/OFF · Clicca ogni componente",
   "accent": "#ffffff",
   "poster": "poster.webp",
@@ -64,7 +64,7 @@
     "pulsanti_diretti_depuratore",
     "pulsanti_smart_esp32",
     "led_azzurro_stato",
-    "sensore_dht11",
+    "sensore_dht22",
     "morsettiera_mammut_diretti",
     "presa_rj45_pannello",
     "cavo_ethernet_rj45",
@@ -147,14 +147,14 @@
       "label": "Connettore JST-XH 4 Pin & Fascio Comandi Diretti",
       "desc": "Connettore posteriore estraibile a 4 poli (GND nero + 3 segnali rosso/bianco/giallo) saldato direttamente sulla scheda tasti interna del depuratore in sostituzione della vecchia membrana consumata."
     },
-    "sensore_dht11": {
+    "sensore_dht22": {
       "explode": [
         -0.56,
         0.04,
         0.0
       ],
-      "label": "Sensore Temperatura & Umidità DHT11 (Fianco Sinistro)",
-      "desc": "Alloggiato a filo nella finestra rettangolare sinistra (15,5 × 20,5 mm) della scocca per rilevare temperatura e umidità dell'ambiente cucina direttamente dalla pulsantiera."
+      "label": "Sensore Temperatura & Umidità DHT22 (Bianco · Fianco Sinistro)",
+      "desc": "Alloggiato a filo nella finestra rettangolare sinistra (15,5 × 20,5 mm) della scocca per rilevare temperatura e umidità dell'ambiente cucina (GPIO27, lettura ogni 60 s)."
     },
     "morsettiera_mammut_diretti": {
       "explode": [
@@ -172,7 +172,7 @@
         -0.02
       ],
       "label": "Cablaggio Interno Punto-Punto",
-      "desc": "Distribuzione interna della massa comune e dei segnali dai 3 pulsanti neri verso i morsetti Mammut a 4 poli e dai 3 pulsanti rossi, LED azzurro e DHT11 verso la presa RJ45 laterale."
+      "desc": "Distribuzione interna della massa comune e dei segnali dai 3 pulsanti neri verso i morsetti Mammut a 4 poli e dai 3 pulsanti rossi, LED azzurro e DHT22 verso la presa RJ45 laterale."
     },
     "custodia_sensore_allagamento": {
       "explode": [
