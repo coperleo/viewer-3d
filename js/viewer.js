@@ -61,6 +61,7 @@ const els = {
   fanVal: document.getElementById('fan-val'),
   hudLampsetBar: document.getElementById('hud-lampset-bar'),
   lampsetButtons: document.getElementById('lampset-buttons'),
+  btnLampsetShell: document.getElementById('btn-lampset-shell'),
   btnLampsetCam: document.getElementById('btn-lampset-cam'),
   ctrlLedstrip: document.getElementById('ctrl-ledstrip'),
   btnLedPower: document.getElementById('btn-led-power'),
@@ -697,6 +698,13 @@ function applyExplode(t) {
     }
   }
   if (lampSetSim) {
+    if (t > 0.03 && (lampSetSim.shellOpen || lampSetSim.shellProgress > 0.005)) {
+      lampSetSim.shellOpen = false;
+      lampSetSim.shellTarget = 0;
+      lampSetSim.shellProgress = 0;
+      applyLampShellAnim(0);
+      updateLampSetHUD();
+    }
     const stripPart = partNodes.find((p) => p.key === lampSetSim.cfg.stripPartName);
     if (stripPart && lampSetSim.ledInstanced) {
       lampSetSim.ledInstanced.position.copy(stripPart.basePos).addScaledVector(stripPart.explodeVec, t);
@@ -850,6 +858,15 @@ function bindControls() {
       applyHoistDrop(hoistRig.drop, false);
       updateHoistHUD();
     }
+    if (lampSetSim) {
+      lampSetSim.shellOpen = false;
+      lampSetSim.shellTarget = 0;
+      lampSetSim.shellProgress = 0;
+      lampSetSim.camMode = 'full';
+      lampSetSim.camLerp = null;
+      applyLampShellAnim(0);
+      updateLampSetHUD();
+    }
     els.partBox.classList.add('hidden');
   });
 
@@ -926,6 +943,13 @@ function setupPointerPick() {
           const nextT = steps.find((s) => s > fanSim.throttle + 0.06) ?? steps[0];
           setFanThrottle(nextT);
           els.partName.textContent = `${meta.label || rec.partKey} · ${Math.round(nextT * 100)}%`;
+          els.partDesc.textContent = meta.desc || '';
+          els.partBox.classList.remove('hidden');
+          return;
+        }
+        if (meta.toggleShell && lampSetSim) {
+          setLampShellOpen(!lampSetSim.shellOpen);
+          els.partName.textContent = `${meta.label || rec.partKey}`;
           els.partDesc.textContent = meta.desc || '';
           els.partBox.classList.remove('hidden');
           return;
@@ -2456,6 +2480,10 @@ function initLampSetSim(lcfg) {
     tmpColor: new THREE.Color(),
     camMode: 'full',
     camLerp: null,
+    shellOpen: false,
+    shellProgress: 0, // 0 = closed & screwed in, 1 = screws unscrewed + colored shells lifted & hidden
+    shellTarget: 0,
+    shellAnimDur: 2.15,
   };
 
   // Build 6-lamp switcher buttons in top bar
@@ -2495,6 +2523,9 @@ function initLampSetSim(lcfg) {
   if (els.btnLedPower) {
     els.btnLedPower.addEventListener('click', () => setLampStripPowered(!lampSetSim.powered));
   }
+  if (els.btnLampsetShell) {
+    els.btnLampsetShell.addEventListener('click', () => setLampShellOpen(!lampSetSim.shellOpen));
+  }
   if (els.btnLampsetCam) {
     els.btnLampsetCam.addEventListener('click', () => {
       const next = lampSetSim.camMode === 'full' ? 'head' : 'full';
@@ -2514,12 +2545,14 @@ function initLampSetSim(lcfg) {
 function setLampCamPreset(mode, animateMove = true) {
   if (!lampSetSim) return;
   lampSetSim.camMode = mode;
-  const preset = mode === 'head' ? lampSetSim.cfg.camHead : lampSetSim.cfg.camFull;
+  const preset = mode === 'inspect'
+    ? (lampSetSim.cfg.camInspect || lampSetSim.cfg.camHead)
+    : (mode === 'head' ? lampSetSim.cfg.camHead : lampSetSim.cfg.camFull);
   if (!preset) return;
   if (animateMove) {
     lampSetSim.camLerp = {
       t: 0,
-      dur: 0.65,
+      dur: 0.72,
       p0: camera.position.clone(),
       p1: new THREE.Vector3(...preset.position),
       t0: controls.target.clone(),
@@ -2532,6 +2565,87 @@ function setLampCamPreset(mode, animateMove = true) {
     controls.update();
   }
   updateLampSetHUD();
+}
+
+function setLampShellOpen(open) {
+  if (!lampSetSim) return;
+  lampSetSim.shellOpen = Boolean(open);
+  lampSetSim.shellTarget = lampSetSim.shellOpen ? 1.0 : 0.0;
+  // Reset explode cleanly to 0% so everything inside the black wall frame is shown in true assembled position!
+  if (lampSetSim.shellOpen && (targetSlider > 0.01 || currentSlider > 0.01)) {
+    targetSlider = 0;
+    currentSlider = 0;
+    applyExplode(0);
+    els.sliderExplode.value = '0';
+    els.explodeVal.textContent = '0%';
+    els.btnExplode.classList.remove('active');
+    els.btnExplode.textContent = 'ESPLODI';
+  }
+  // Smoothly zoom in onto the top screws & internal electronics when opening the shell!
+  if (lampSetSim.shellOpen) {
+    setLampCamPreset('inspect', true);
+  }
+  updateLampSetHUD();
+}
+
+function setNodeOpacityAndVis(partKey, opacity, visible) {
+  for (const r of meshRecords) {
+    if (r.partKey !== partKey) continue;
+    r.mesh.visible = visible;
+    if (!xrayActive) {
+      if (opacity < 0.995) {
+        r.origMat.transparent = true;
+        r.origMat.opacity = opacity;
+        r.origMat.depthWrite = opacity > 0.55;
+      } else {
+        r.origMat.transparent = false;
+        r.origMat.opacity = 1.0;
+        r.origMat.depthWrite = true;
+      }
+      r.origMat.needsUpdate = true;
+    }
+  }
+}
+
+function applyLampShellAnim(u) {
+  if (!lampSetSim) return;
+  const v = lampSetSim.variants[lampSetSim.activeVariant];
+  if (!v) return;
+  const screwSet = new Set(v.screwNodes || []);
+  const shellSet = new Set(v.shellNodes || []);
+
+  // Phase 1 [0.00 .. 0.42]: Top M3 screws unscrew (6 full counterclockwise turns) & lift out straight up (+Y)
+  const p1Raw = Math.max(0, Math.min(1, u / 0.42));
+  const p1 = p1Raw < 0.5 ? 2 * p1Raw * p1Raw : 1 - Math.pow(-2 * p1Raw + 2, 2) / 2;
+  const screwLiftExtra = Math.max(0, Math.min(1, (u - 0.42) / 0.25));
+  const screwOp = 1.0 - Math.max(0, Math.min(1, (u - 0.45) / 0.22));
+  const screwVis = screwOp > 0.02;
+
+  // Phase 2 [0.36 .. 1.00]: Colored brick shell glides cleanly forward (+Z) & upward (+Y) and fades out
+  const p2Raw = Math.max(0, Math.min(1, (u - 0.36) / 0.64));
+  const p2 = p2Raw < 0.5 ? 4 * p2Raw * p2Raw * p2Raw : 1 - Math.pow(-2 * p2Raw + 2, 3) / 2;
+  const shellOp = 1.0 - Math.max(0, Math.min(1, (u - 0.58) / 0.38));
+  const shellVis = shellOp > 0.02;
+
+  for (const p of partNodes) {
+    if (screwSet.has(p.key)) {
+      p.node.position.set(
+        p.basePos.x,
+        p.basePos.y + p1 * 0.088 + screwLiftExtra * 0.06,
+        p.basePos.z
+      );
+      // Unscrew counterclockwise (6 full revolutions!) around the screw's local vertical axis!
+      p.node.rotation.y = p1 * Math.PI * 2 * 6.0;
+      setNodeOpacityAndVis(p.key, screwOp, screwVis);
+    } else if (shellSet.has(p.key)) {
+      p.node.position.set(
+        p.basePos.x,
+        p.basePos.y + p2 * 0.14,
+        p.basePos.z + p2 * 0.38
+      );
+      setNodeOpacityAndVis(p.key, shellOp, shellVis);
+    }
+  }
 }
 
 function setLampStripPowered(on) {
@@ -2554,7 +2668,11 @@ function selectLampVariant(idx) {
       if (grp) grp.visible = (i === idx);
     });
     updateLampSetHUD();
-    applyExplode(currentSlider);
+    if (lampSetSim.shellProgress > 0.001) {
+      applyLampShellAnim(lampSetSim.shellProgress);
+    } else {
+      applyExplode(currentSlider);
+    }
     els.partBox.classList.add('hidden');
   };
 
@@ -2620,9 +2738,14 @@ function updateLampSetHUD() {
     els.btnLedPower.textContent = lampSetSim.powered ? '⏻ ON' : '⏻ OFF';
     els.btnLedPower.classList.toggle('active', lampSetSim.powered);
   }
+  if (els.btnLampsetShell) {
+    els.btnLampsetShell.textContent = lampSetSim.shellOpen ? '🔒 CHIUDI SCOCCA' : '🔓 APRI SCOCCA';
+    els.btnLampsetShell.classList.toggle('active', lampSetSim.shellOpen);
+  }
   if (els.btnLampsetCam) {
-    els.btnLampsetCam.textContent = lampSetSim.camMode === 'head' ? '↕ INTERO 2M' : '🔍 TESTA';
-    els.btnLampsetCam.classList.toggle('active', lampSetSim.camMode === 'head');
+    const isClose = lampSetSim.camMode === 'head' || lampSetSim.camMode === 'inspect';
+    els.btnLampsetCam.textContent = isClose ? '↕ INTERO 2M' : '🔍 TESTA';
+    els.btnLampsetCam.classList.toggle('active', isClose);
   }
 }
 
@@ -2737,6 +2860,15 @@ function updateLampLeds(dt) {
 function stepLampSetSim(dt) {
   if (!lampSetSim) return;
   updateLampLeds(dt);
+  if (Math.abs(lampSetSim.shellProgress - lampSetSim.shellTarget) > 0.0005) {
+    const step = dt / lampSetSim.shellAnimDur;
+    if (lampSetSim.shellTarget > lampSetSim.shellProgress) {
+      lampSetSim.shellProgress = Math.min(lampSetSim.shellTarget, lampSetSim.shellProgress + step);
+    } else {
+      lampSetSim.shellProgress = Math.max(lampSetSim.shellTarget, lampSetSim.shellProgress - step);
+    }
+    applyLampShellAnim(lampSetSim.shellProgress);
+  }
   if (lampSetSim.camLerp) {
     const cl = lampSetSim.camLerp;
     cl.t += dt;
@@ -2797,6 +2929,12 @@ window.__COPERLEO_VIEWER__ = {
       if (typeof lampState.powered === 'boolean') lampSetSim.powered = lampState.powered;
       if (typeof lampState.effectIdx === 'number') lampSetSim.activeEffect = lampState.effectIdx;
       if (typeof lampState.animTime === 'number') lampSetSim.animTime = lampState.animTime;
+      if (typeof lampState.shellProgress === 'number') {
+        lampSetSim.shellOpen = lampState.shellProgress > 0.5;
+        lampSetSim.shellTarget = lampState.shellProgress;
+        lampSetSim.shellProgress = lampState.shellProgress;
+        applyLampShellAnim(lampSetSim.shellProgress);
+      }
       updateLampSetHUD();
       updateLampLeds(0);
     }

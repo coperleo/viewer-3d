@@ -1,9 +1,9 @@
 {
   "slug": "lampadari-scala-smart",
-  "version": 1,
+  "version": 2,
   "title": "6 Applique Smart a Mattoncini — Profilo 2m & 120 LED WS2815",
-  "subtitle": "Set completo per 3 pianerottoli · Switch tra le 6 varianti · Animazioni LED ESPHome live · Esploso elettronica",
-  "hints": "Switcha tra i 6 lampadari · Animazioni 120 LED WS2815 · Esploso ESP32/MOSFET/Radar · Raggi X",
+  "subtitle": "Set completo per 3 pianerottoli · Apri scocca con viti animate · Switch 6 varianti · 120 LED WS2815 live",
+  "hints": "Clicca APRI SCOCCA (viti animate) · Switcha tra i 6 lampadari · 120 LED WS2815 · Esploso · Raggi X",
   "accent": "#ffffff",
   "poster": "poster.webp",
   "model": "model.glb",
@@ -85,6 +85,18 @@
         0.08
       ]
     },
+    "camInspect": {
+      "position": [
+        0.32,
+        1.1,
+        0.92
+      ],
+      "target": [
+        0.01,
+        0.98,
+        0.04
+      ]
+    },
     "variants": [
       {
         "id": 1,
@@ -95,6 +107,25 @@
           "tasselli_fischer",
           "telaio_muro_inf",
           "telaio_muro_sup",
+          "scocca_v1_rosso",
+          "scocca_v1_giallo",
+          "scocca_v1_verde_cam",
+          "collare_camera",
+          "supporto_lego_3900_post",
+          "supporto_lego_3900_ant",
+          "telecamera_hikvision",
+          "vite_top_v1_0",
+          "vite_top_v1_1",
+          "vite_top_v1_2",
+          "vite_top_v1_3"
+        ],
+        "screwNodes": [
+          "vite_top_v1_0",
+          "vite_top_v1_1",
+          "vite_top_v1_2",
+          "vite_top_v1_3"
+        ],
+        "shellNodes": [
           "scocca_v1_rosso",
           "scocca_v1_giallo",
           "scocca_v1_verde_cam",
@@ -113,6 +144,16 @@
           "tasselli_v2",
           "telaio_v2",
           "scocca_v2_blu",
+          "scocca_v2_rosso",
+          "vite_top_v2_0",
+          "vite_top_v2_1"
+        ],
+        "screwNodes": [
+          "vite_top_v2_0",
+          "vite_top_v2_1"
+        ],
+        "shellNodes": [
+          "scocca_v2_blu",
           "scocca_v2_rosso"
         ]
       },
@@ -124,6 +165,16 @@
         "nodes": [
           "tasselli_v3",
           "telaio_v3",
+          "scocca_v3_blu",
+          "scocca_v3_verde",
+          "vite_top_v3_0",
+          "vite_top_v3_1"
+        ],
+        "screwNodes": [
+          "vite_top_v3_0",
+          "vite_top_v3_1"
+        ],
+        "shellNodes": [
           "scocca_v3_blu",
           "scocca_v3_verde"
         ]
@@ -138,6 +189,17 @@
           "telaio_v4",
           "scocca_v4_giallo",
           "scocca_v4_verde",
+          "scocca_v4_rosso",
+          "vite_top_v4_0",
+          "vite_top_v4_1"
+        ],
+        "screwNodes": [
+          "vite_top_v4_0",
+          "vite_top_v4_1"
+        ],
+        "shellNodes": [
+          "scocca_v4_giallo",
+          "scocca_v4_verde",
           "scocca_v4_rosso"
         ]
       },
@@ -150,6 +212,18 @@
           "tasselli_v5",
           "telaio_v5",
           "scocca_v5_blu",
+          "scocca_v5_giallo",
+          "vite_top_v5_0",
+          "vite_top_v5_1",
+          "vite_top_v5_2"
+        ],
+        "screwNodes": [
+          "vite_top_v5_0",
+          "vite_top_v5_1",
+          "vite_top_v5_2"
+        ],
+        "shellNodes": [
+          "scocca_v5_blu",
           "scocca_v5_giallo"
         ]
       },
@@ -161,6 +235,16 @@
         "nodes": [
           "tasselli_v6",
           "telaio_v6",
+          "scocca_v6_rosso",
+          "scocca_v6_giallo_pinza",
+          "vite_top_v6_0",
+          "vite_top_v6_1"
+        ],
+        "screwNodes": [
+          "vite_top_v6_0",
+          "vite_top_v6_1"
+        ],
+        "shellNodes": [
           "scocca_v6_rosso",
           "scocca_v6_giallo_pinza"
         ]
@@ -545,6 +629,156 @@
       ],
       "label": "Scocca Gialla 1×2 con Mano Pinza Minifigure (PETG)",
       "desc": "Dettaglio iconico dell'ultimo pianerottolo: integra sul fianco sinistro la caratteristica mano a pinza stile minifigure."
+    },
+    "vite_top_v1_0": {
+      "explode": [
+        0.22,
+        0.22,
+        0.56
+      ],
+      "label": "Vite Superiore di Fissaggio Scocca (M3 Inox · Clicca per Aprire!)",
+      "desc": "Vite M3 superiore inserita nel foro reale del mattoncino PETG che blocca la scocca esterna sul telaio nero a parete: svitandola si solleva l'intera scocca per accedere subito a ESP32, MOSFET, radar e cablaggi.",
+      "toggleShell": true
+    },
+    "vite_top_v1_1": {
+      "explode": [
+        0.22,
+        0.22,
+        0.56
+      ],
+      "label": "Vite Superiore di Fissaggio Scocca (M3 Inox · Clicca per Aprire!)",
+      "desc": "Vite M3 superiore inserita nel foro reale del mattoncino PETG che blocca la scocca esterna sul telaio nero a parete: svitandola si solleva l'intera scocca per accedere subito a ESP32, MOSFET, radar e cablaggi.",
+      "toggleShell": true
+    },
+    "vite_top_v1_2": {
+      "explode": [
+        -0.12,
+        0.34,
+        0.56
+      ],
+      "label": "Vite Superiore di Fissaggio Scocca (M3 Inox · Clicca per Aprire!)",
+      "desc": "Vite M3 superiore inserita nel foro reale del mattoncino PETG che blocca la scocca esterna sul telaio nero a parete: svitandola si solleva l'intera scocca per accedere subito a ESP32, MOSFET, radar e cablaggi.",
+      "toggleShell": true
+    },
+    "vite_top_v1_3": {
+      "explode": [
+        -0.12,
+        0.34,
+        0.56
+      ],
+      "label": "Vite Superiore di Fissaggio Scocca (M3 Inox · Clicca per Aprire!)",
+      "desc": "Vite M3 superiore inserita nel foro reale del mattoncino PETG che blocca la scocca esterna sul telaio nero a parete: svitandola si solleva l'intera scocca per accedere subito a ESP32, MOSFET, radar e cablaggi.",
+      "toggleShell": true
+    },
+    "vite_top_v2_0": {
+      "explode": [
+        0.0,
+        0.24,
+        0.56
+      ],
+      "label": "Vite Superiore di Fissaggio Scocca (M3 Inox · Clicca per Aprire!)",
+      "desc": "Vite M3 superiore inserita nel foro reale del mattoncino PETG che blocca la scocca esterna sul telaio nero a parete: svitandola si solleva l'intera scocca per accedere subito a ESP32, MOSFET, radar e cablaggi.",
+      "toggleShell": true
+    },
+    "vite_top_v2_1": {
+      "explode": [
+        0.0,
+        0.27,
+        0.56
+      ],
+      "label": "Vite Superiore di Fissaggio Scocca (M3 Inox · Clicca per Aprire!)",
+      "desc": "Vite M3 superiore inserita nel foro reale del mattoncino PETG che blocca la scocca esterna sul telaio nero a parete: svitandola si solleva l'intera scocca per accedere subito a ESP32, MOSFET, radar e cablaggi.",
+      "toggleShell": true
+    },
+    "vite_top_v3_0": {
+      "explode": [
+        0.0,
+        0.24,
+        0.56
+      ],
+      "label": "Vite Superiore di Fissaggio Scocca (M3 Inox · Clicca per Aprire!)",
+      "desc": "Vite M3 superiore inserita nel foro reale del mattoncino PETG che blocca la scocca esterna sul telaio nero a parete: svitandola si solleva l'intera scocca per accedere subito a ESP32, MOSFET, radar e cablaggi.",
+      "toggleShell": true
+    },
+    "vite_top_v3_1": {
+      "explode": [
+        0.0,
+        0.27,
+        0.56
+      ],
+      "label": "Vite Superiore di Fissaggio Scocca (M3 Inox · Clicca per Aprire!)",
+      "desc": "Vite M3 superiore inserita nel foro reale del mattoncino PETG che blocca la scocca esterna sul telaio nero a parete: svitandola si solleva l'intera scocca per accedere subito a ESP32, MOSFET, radar e cablaggi.",
+      "toggleShell": true
+    },
+    "vite_top_v4_0": {
+      "explode": [
+        0.0,
+        0.24,
+        0.56
+      ],
+      "label": "Vite Superiore di Fissaggio Scocca (M3 Inox · Clicca per Aprire!)",
+      "desc": "Vite M3 superiore inserita nel foro reale del mattoncino PETG che blocca la scocca esterna sul telaio nero a parete: svitandola si solleva l'intera scocca per accedere subito a ESP32, MOSFET, radar e cablaggi.",
+      "toggleShell": true
+    },
+    "vite_top_v4_1": {
+      "explode": [
+        0.0,
+        0.27,
+        0.56
+      ],
+      "label": "Vite Superiore di Fissaggio Scocca (M3 Inox · Clicca per Aprire!)",
+      "desc": "Vite M3 superiore inserita nel foro reale del mattoncino PETG che blocca la scocca esterna sul telaio nero a parete: svitandola si solleva l'intera scocca per accedere subito a ESP32, MOSFET, radar e cablaggi.",
+      "toggleShell": true
+    },
+    "vite_top_v5_0": {
+      "explode": [
+        0.0,
+        0.24,
+        0.56
+      ],
+      "label": "Vite Superiore di Fissaggio Scocca (M3 Inox · Clicca per Aprire!)",
+      "desc": "Vite M3 superiore inserita nel foro reale del mattoncino PETG che blocca la scocca esterna sul telaio nero a parete: svitandola si solleva l'intera scocca per accedere subito a ESP32, MOSFET, radar e cablaggi.",
+      "toggleShell": true
+    },
+    "vite_top_v5_1": {
+      "explode": [
+        0.0,
+        0.27,
+        0.56
+      ],
+      "label": "Vite Superiore di Fissaggio Scocca (M3 Inox · Clicca per Aprire!)",
+      "desc": "Vite M3 superiore inserita nel foro reale del mattoncino PETG che blocca la scocca esterna sul telaio nero a parete: svitandola si solleva l'intera scocca per accedere subito a ESP32, MOSFET, radar e cablaggi.",
+      "toggleShell": true
+    },
+    "vite_top_v5_2": {
+      "explode": [
+        0.0,
+        0.3,
+        0.56
+      ],
+      "label": "Vite Superiore di Fissaggio Scocca (M3 Inox · Clicca per Aprire!)",
+      "desc": "Vite M3 superiore inserita nel foro reale del mattoncino PETG che blocca la scocca esterna sul telaio nero a parete: svitandola si solleva l'intera scocca per accedere subito a ESP32, MOSFET, radar e cablaggi.",
+      "toggleShell": true
+    },
+    "vite_top_v6_0": {
+      "explode": [
+        0.0,
+        0.24,
+        0.56
+      ],
+      "label": "Vite Superiore di Fissaggio Scocca (M3 Inox · Clicca per Aprire!)",
+      "desc": "Vite M3 superiore inserita nel foro reale del mattoncino PETG che blocca la scocca esterna sul telaio nero a parete: svitandola si solleva l'intera scocca per accedere subito a ESP32, MOSFET, radar e cablaggi.",
+      "toggleShell": true
+    },
+    "vite_top_v6_1": {
+      "explode": [
+        0.0,
+        0.27,
+        0.56
+      ],
+      "label": "Vite Superiore di Fissaggio Scocca (M3 Inox · Clicca per Aprire!)",
+      "desc": "Vite M3 superiore inserita nel foro reale del mattoncino PETG che blocca la scocca esterna sul telaio nero a parete: svitandola si solleva l'intera scocca per accedere subito a ESP32, MOSFET, radar e cablaggi.",
+      "toggleShell": true
     }
   }
 }
