@@ -1,6 +1,6 @@
 {
   "slug": "lampadari-scala-smart",
-  "version": 2,
+  "version": 3,
   "title": "6 Applique Smart a Mattoncini — Profilo 2m & 120 LED WS2815",
   "subtitle": "Set completo per 3 pianerottoli · Apri scocca con viti animate · Switch 6 varianti · 120 LED WS2815 live",
   "hints": "Clicca APRI SCOCCA (viti animate) · Switcha tra i 6 lampadari · 120 LED WS2815 · Esploso · Raggi X",
@@ -335,12 +335,12 @@
     },
     "radar_ld2420": {
       "explode": [
-        0.2,
-        -0.1,
+        0.22,
+        -0.06,
         0.54
       ],
-      "label": "Sensore Radar 24 GHz mmWave HLK-LD2420 (Fail-Safe Locale)",
-      "desc": "Alloggiato nel supporto stampato in 3D (ld2420 v2) dietro la scocca PETG: rileva la presenza attraverso la plastica e, se cade il Wi-Fi o Home Assistant (not api.connected), accende la luce bianca al 100% in autonomia."
+      "label": "Sensore Radar Microonde 24 GHz HLK-LD2420 (Nascosto sul Fondo Assottigliato 2 mm)",
+      "desc": "Presente in OGNI singolo scatolotto al posto di un classico PIR esterno: è montato in basso, rivolto verso il pavimento della scala, appoggiato sulla parete inferiore della scocca appositamente assottigliata a soli 2,0 mm (contro i 5 mm del resto del guscio) così le microonde a 24 GHz attraversano il PETG senza fori né cupole visibili. Connesso via UART (GPIO16/17) + GPIO18, accende la barra al 100% in autonomia se cade il Wi-Fi (not api.connected)."
     },
     "cablaggio_interno": {
       "explode": [
