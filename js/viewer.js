@@ -59,6 +59,12 @@ const els = {
   btnFanPower: document.getElementById('btn-fan-power'),
   sliderFan: document.getElementById('slider-fan'),
   fanVal: document.getElementById('fan-val'),
+  hudLampsetBar: document.getElementById('hud-lampset-bar'),
+  lampsetButtons: document.getElementById('lampset-buttons'),
+  btnLampsetCam: document.getElementById('btn-lampset-cam'),
+  ctrlLedstrip: document.getElementById('ctrl-ledstrip'),
+  btnLedPower: document.getElementById('btn-led-power'),
+  ledstripEffects: document.getElementById('ledstrip-effects'),
   partBox: document.getElementById('part-inspector'),
   partName: document.getElementById('part-name'),
   partDesc: document.getElementById('part-desc'),
@@ -94,6 +100,8 @@ let tiltRig = null;
 let hoistRig = null;
 // Optional Turbo Fan + Virtual Potentiometer + 3D Airflow Simulator state (v2.5)
 let fanSim = null;
+// Optional Multi-Lamp Variant Switcher + Live 120-LED WS2815 Simulator state (v2.6)
+let lampSetSim = null;
 let lastFrameTime = performance.now();
 
 function makeGlowTexture(warm = true) {
@@ -609,6 +617,11 @@ function loadModel() {
         initFanSim(config.fanSim);
       }
 
+      // Setup optional Multi-Lamp 6-Variant Switcher + Live 120-LED WS2815 Strip (v2.6)
+      if (config.lampSetSim) {
+        initLampSetSim(config.lampSetSim);
+      }
+
       // Apply initial explode or section
       if (isSectionMode) {
         applySection(currentSlider);
@@ -681,6 +694,15 @@ function applyExplode(t) {
       hoistRig.drop = 0;
       hoistRig.targetDrop = 0;
       applyHoistDrop(0, false);
+    }
+  }
+  if (lampSetSim) {
+    const stripPart = partNodes.find((p) => p.key === lampSetSim.cfg.stripPartName);
+    if (stripPart && lampSetSim.ledInstanced) {
+      lampSetSim.ledInstanced.position.copy(stripPart.basePos).addScaledVector(stripPart.explodeVec, t);
+    }
+    if (lampSetSim.wallGlowGroup) {
+      lampSetSim.wallGlowGroup.visible = lampSetSim.powered && t < 0.15;
     }
   }
 }
@@ -862,7 +884,15 @@ function setupPointerPick() {
     pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
     raycaster.setFromCamera(pointer, camera);
-    const hits = raycaster.intersectObjects(meshRecords.map((r) => r.mesh), false);
+    const pickables = meshRecords.filter((r) => {
+      let cur = r.mesh;
+      while (cur) {
+        if (!cur.visible) return false;
+        cur = cur.parent;
+      }
+      return true;
+    }).map((r) => r.mesh);
+    const hits = raycaster.intersectObjects(pickables, false);
     // Ignore hits clipped away by the active section plane
     const validHit = hits.find((h) => {
       const rec = meshRecords.find((r) => r.mesh === h.object);
@@ -1465,6 +1495,7 @@ function animate() {
   stepTiltRig(dt);
   stepHoistRig(dt);
   stepFanSim(dt);
+  stepLampSetSim(dt);
   controls.update();
   renderer.render(scene, camera);
 }
@@ -2216,9 +2247,514 @@ function stepFanSim(dt) {
   updateFanHUD();
 }
 
+// ── Multi-Lamp 6-Variant Switcher + Live 120-LED WS2815 Simulator (v2.6) ──
+function hslToRgb01(h, s, l) {
+  h = ((h % 1) + 1) % 1;
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const hue2rgb = (t) => {
+    let tt = ((t % 1) + 1) % 1;
+    if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+    if (tt < 1 / 2) return q;
+    if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+    return p;
+  };
+  return [hue2rgb(h + 1 / 3), hue2rgb(h), hue2rgb(h - 1 / 3)];
+}
+
+function registerLoadedSubtree(rootObj) {
+  const partsCfg = config.parts || {};
+  const accentHex = config.accent || '#ffffff';
+  const keepOpaque = new Set((config.xrayKeepOpaque) || []);
+  rootObj.traverse((obj) => {
+    if (obj.name && partsCfg[obj.name]) {
+      const meta = partsCfg[obj.name];
+      const rec = {
+        node: obj,
+        basePos: obj.position.clone(),
+        explodeVec: new THREE.Vector3(...(meta.explode || [0, 0, 0])),
+        key: obj.name,
+        meta,
+      };
+      partNodes.push(rec);
+      obj.position.copy(rec.basePos).addScaledVector(rec.explodeVec, currentSlider);
+    }
+    if (obj.isMesh) {
+      let cur = obj;
+      let ownerKey = null;
+      while (cur && cur !== rootObj) {
+        if (cur.name && partsCfg[cur.name]) { ownerKey = cur.name; break; }
+        cur = cur.parent;
+      }
+      obj.material = obj.material.clone();
+      const origMat = obj.material;
+      if (origMat.transparent && origMat.opacity < 0.88) {
+        origMat.depthWrite = false;
+        origMat.envMapIntensity = 1.5;
+        obj.renderOrder = 3;
+      }
+      const xrayMat = new THREE.MeshPhysicalMaterial({
+        color: origMat.color ? origMat.color.clone().lerp(new THREE.Color(accentHex), 0.35) : new THREE.Color(accentHex),
+        transparent: true,
+        opacity: 0.16,
+        roughness: 0.25,
+        metalness: 0.1,
+        side: THREE.FrontSide,
+        depthTest: true,
+        depthWrite: false,
+      });
+      const edgesGeo = new THREE.EdgesGeometry(obj.geometry, 32);
+      const edgesMat = new THREE.LineBasicMaterial({
+        color: accentHex,
+        transparent: true,
+        opacity: 0.42,
+      });
+      const edgeLines = new THREE.LineSegments(edgesGeo, edgesMat);
+      edgeLines.visible = xrayActive && !keepOpaque.has(ownerKey);
+      obj.add(edgeLines);
+
+      if (xrayActive && !keepOpaque.has(ownerKey)) {
+        obj.material = xrayMat;
+        obj.renderOrder = 10;
+      }
+      meshRecords.push({ mesh: obj, origMat, xrayMat, edgeLines, partKey: ownerKey, clippable: false });
+    }
+  });
+}
+
+function initLampSetSim(lcfg) {
+  const variants = lcfg.variants || [];
+  const effects = lcfg.effects || [];
+  const ledCount = lcfg.ledCount || 120;
+  const pStart = new THREE.Vector3(...(lcfg.ledStart || [0, -1.35, 0.004]));
+  const pEnd = new THREE.Vector3(...(lcfg.ledEnd || [0, 0.86, 0.004]));
+  const ledSz = lcfg.ledSize || [0.0056, 0.0056, 0.002];
+
+  // Group variant 1 nodes already inside modelRoot into a toggleable THREE.Group
+  const variantGroups = new Array(variants.length).fill(null);
+  const v0 = variants[0];
+  if (v0) {
+    const g0 = new THREE.Group();
+    g0.name = 'lamp_variant_0';
+    scene.add(g0);
+    const v0Set = new Set(v0.nodes || []);
+    for (const p of partNodes) {
+      if (v0Set.has(p.key)) {
+        g0.add(p.node);
+      }
+    }
+    variantGroups[0] = g0;
+  }
+
+  // Build 120 individual 3D SMD 5050 LED emitter meshes (InstancedMesh)
+  const ledGeo = new THREE.BoxGeometry(ledSz[0], ledSz[1], ledSz[2]);
+  const ledMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const ledInstanced = new THREE.InstancedMesh(ledGeo, ledMat, ledCount);
+  ledInstanced.name = 'ws2815_120_leds';
+  const dummy = new THREE.Object3D();
+  const cInit = new THREE.Color(1, 1, 1);
+  for (let i = 0; i < ledCount; i++) {
+    const u = ledCount > 1 ? i / (ledCount - 1) : 0;
+    dummy.position.lerpVectors(pStart, pEnd, u);
+    dummy.updateMatrix();
+    ledInstanced.setMatrixAt(i, dummy.matrix);
+    ledInstanced.setColorAt(i, cInit);
+  }
+  ledInstanced.instanceMatrix.needsUpdate = true;
+  if (ledInstanced.instanceColor) ledInstanced.instanceColor.needsUpdate = true;
+  scene.add(ledInstanced);
+
+  // Build 1x120 RGBA DataTexture driving the opal polycarbonate diffuser emissiveMap!
+  const texData = new Uint8Array(ledCount * 4);
+  const stripTex = new THREE.DataTexture(texData, 1, ledCount, THREE.RGBAFormat);
+  stripTex.colorSpace = THREE.SRGBColorSpace;
+  stripTex.magFilter = THREE.LinearFilter;
+  stripTex.minFilter = THREE.LinearFilter;
+  stripTex.needsUpdate = true;
+
+  const diffRecs = meshRecords.filter((r) => r.partKey === lcfg.diffuserPartName);
+  for (const dr of diffRecs) {
+    dr.origMat.emissive = new THREE.Color(0xffffff);
+    dr.origMat.emissiveMap = stripTex;
+    dr.origMat.emissiveIntensity = 1.65;
+    dr.origMat.needsUpdate = true;
+  }
+
+  // Subtle volumetric wall-wash sprites along the 2m bar + 3 dynamic PointLights!
+  const wallGlowGroup = new THREE.Group();
+  wallGlowGroup.name = 'ws2815_wall_glow';
+  const glowTex = makeGaussianGlowTexture('#ffffff');
+  const wallSprites = [];
+  const nSprites = 16;
+  for (let i = 0; i < nSprites; i++) {
+    const u = i / (nSprites - 1);
+    const pos = new THREE.Vector3().lerpVectors(pStart, pEnd, u);
+    pos.z += 0.012;
+    const sm = new THREE.SpriteMaterial({
+      map: glowTex,
+      color: new THREE.Color(1, 1, 1),
+      transparent: true,
+      opacity: 0.24,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const sp = new THREE.Sprite(sm);
+    sp.position.copy(pos);
+    sp.scale.set(0.46, 0.34, 1);
+    sp.renderOrder = 4;
+    wallGlowGroup.add(sp);
+    wallSprites.push({ sprite: sp, mat: sm, ledIdx: Math.round(u * (ledCount - 1)) });
+  }
+  scene.add(wallGlowGroup);
+
+  const barLights = [];
+  for (const frac of [0.18, 0.50, 0.82]) {
+    const pos = new THREE.Vector3().lerpVectors(pStart, pEnd, frac);
+    pos.z += 0.14;
+    const pl = new THREE.PointLight(0xffffff, 1.25, 2.2, 1.8);
+    pl.position.copy(pos);
+    scene.add(pl);
+    barLights.push({ light: pl, ledIdx: Math.round(frac * (ledCount - 1)) });
+  }
+
+  // Locate MOSFET status LED material (GPIO32 power_supply1 with 500ms keep_on_time!)
+  const mosfetLedRecs = meshRecords.filter(
+    (r) => r.partKey === lcfg.mosfetPartName && r.origMat && r.origMat.name === lcfg.mosfetLedMat
+  );
+
+  // Per-LED sparkle state for Twinkle effect
+  const twinklePhase = new Float32Array(ledCount);
+  const twinkleSpeed = new Float32Array(ledCount);
+  for (let i = 0; i < ledCount; i++) {
+    twinklePhase[i] = ((i * 73.17) % (Math.PI * 2));
+    twinkleSpeed[i] = 1.6 + ((i * 29) % 100) / 38.0;
+  }
+
+  lampSetSim = {
+    cfg: lcfg,
+    variants,
+    effects,
+    variantGroups,
+    loadingVariant: false,
+    activeVariant: lcfg.defaultVariant || 0,
+    activeEffect: lcfg.defaultEffect || 0,
+    powered: lcfg.defaultPowered !== false,
+    mosfetKeepOnSec: (lcfg.mosfetKeepOnMs ?? 500) / 1000,
+    offTimerSec: 0,
+    animTime: 0,
+    ledCount,
+    ledInstanced,
+    texData,
+    stripTex,
+    diffRecs,
+    wallGlowGroup,
+    wallSprites,
+    barLights,
+    mosfetLedRecs,
+    twinklePhase,
+    twinkleSpeed,
+    tmpColor: new THREE.Color(),
+    camMode: 'full',
+    camLerp: null,
+  };
+
+  // Build 6-lamp switcher buttons in top bar
+  if (els.lampsetButtons) {
+    els.lampsetButtons.innerHTML = '';
+    variants.forEach((v, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lampset-btn' + (idx === lampSetSim.activeVariant ? ' active' : '');
+      btn.dataset.variant = String(idx);
+      btn.textContent = v.shortLabel || `L${idx + 1}`;
+      btn.title = v.fullTitle || `Lampadario ${idx + 1}`;
+      btn.addEventListener('click', () => selectLampVariant(idx));
+      els.lampsetButtons.appendChild(btn);
+    });
+  }
+
+  // Build 5 ESPHome effect buttons in bottom dock
+  if (els.ledstripEffects) {
+    els.ledstripEffects.innerHTML = '';
+    effects.forEach((ef, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'effect-btn' + (idx === lampSetSim.activeEffect ? ' active' : '');
+      btn.dataset.effect = String(idx);
+      btn.textContent = ef.label;
+      btn.title = ef.desc || ef.label;
+      btn.addEventListener('click', () => {
+        if (!lampSetSim.powered) setLampStripPowered(true);
+        lampSetSim.activeEffect = idx;
+        updateLampSetHUD();
+      });
+      els.ledstripEffects.appendChild(btn);
+    });
+  }
+
+  if (els.btnLedPower) {
+    els.btnLedPower.addEventListener('click', () => setLampStripPowered(!lampSetSim.powered));
+  }
+  if (els.btnLampsetCam) {
+    els.btnLampsetCam.addEventListener('click', () => {
+      const next = lampSetSim.camMode === 'full' ? 'head' : 'full';
+      setLampCamPreset(next, true);
+    });
+  }
+
+  if (!HIDE_UI) {
+    els.root.classList.add('has-lampset-bar');
+    if (els.hudLampsetBar) els.hudLampsetBar.classList.remove('hidden');
+    if (els.ctrlLedstrip) els.ctrlLedstrip.classList.remove('hidden');
+  }
+  updateLampSetHUD();
+  updateLampLeds(0);
+}
+
+function setLampCamPreset(mode, animateMove = true) {
+  if (!lampSetSim) return;
+  lampSetSim.camMode = mode;
+  const preset = mode === 'head' ? lampSetSim.cfg.camHead : lampSetSim.cfg.camFull;
+  if (!preset) return;
+  if (animateMove) {
+    lampSetSim.camLerp = {
+      t: 0,
+      dur: 0.65,
+      p0: camera.position.clone(),
+      p1: new THREE.Vector3(...preset.position),
+      t0: controls.target.clone(),
+      t1: new THREE.Vector3(...preset.target),
+    };
+  } else {
+    lampSetSim.camLerp = null;
+    camera.position.set(...preset.position);
+    controls.target.set(...preset.target);
+    controls.update();
+  }
+  updateLampSetHUD();
+}
+
+function setLampStripPowered(on) {
+  if (!lampSetSim) return;
+  lampSetSim.powered = Boolean(on);
+  if (!lampSetSim.powered) {
+    lampSetSim.offTimerSec = 0; // triggers 500ms MOSFET keep_on_time countdown!
+  }
+  updateLampSetHUD();
+}
+
+function selectLampVariant(idx) {
+  if (!lampSetSim) return Promise.resolve();
+  const variants = lampSetSim.variants;
+  if (idx < 0 || idx >= variants.length) return Promise.resolve();
+
+  const applyActive = () => {
+    lampSetSim.activeVariant = idx;
+    lampSetSim.variantGroups.forEach((grp, i) => {
+      if (grp) grp.visible = (i === idx);
+    });
+    updateLampSetHUD();
+    applyExplode(currentSlider);
+    els.partBox.classList.add('hidden');
+  };
+
+  if (lampSetSim.variantGroups[idx]) {
+    applyActive();
+    return Promise.resolve();
+  }
+
+  const vcfg = variants[idx];
+  if (!vcfg || !vcfg.file) {
+    applyActive();
+    return Promise.resolve();
+  }
+
+  const btn = els.lampsetButtons?.querySelector(`[data-variant="${idx}"]`);
+  if (btn) btn.classList.add('loading');
+
+  return new Promise((resolve) => {
+    const loader = new GLTFLoader();
+    const assetVer = config.version || 1;
+    loader.load(
+      `${BASE_PATH}/${vcfg.file}?v=${assetVer}`,
+      (gltf) => {
+        const grp = new THREE.Group();
+        grp.name = `lamp_variant_${idx}`;
+        while (gltf.scene.children.length > 0) {
+          grp.add(gltf.scene.children[0]);
+        }
+        scene.add(grp);
+        registerLoadedSubtree(grp);
+        lampSetSim.variantGroups[idx] = grp;
+        if (btn) btn.classList.remove('loading');
+        applyActive();
+        resolve();
+      },
+      undefined,
+      (err) => {
+        console.error('Variant load failed:', vcfg.file, err);
+        if (btn) btn.classList.remove('loading');
+        resolve();
+      }
+    );
+  });
+}
+
+function updateLampSetHUD() {
+  if (!lampSetSim) return;
+  const v = lampSetSim.variants[lampSetSim.activeVariant];
+  if (v && els.hudName) {
+    els.hudName.textContent = v.fullTitle || v.shortLabel;
+  }
+  if (els.lampsetButtons) {
+    els.lampsetButtons.querySelectorAll('.lampset-btn').forEach((b) => {
+      b.classList.toggle('active', parseInt(b.dataset.variant, 10) === lampSetSim.activeVariant);
+    });
+  }
+  if (els.ledstripEffects) {
+    els.ledstripEffects.querySelectorAll('.effect-btn').forEach((b) => {
+      b.classList.toggle('active', lampSetSim.powered && parseInt(b.dataset.effect, 10) === lampSetSim.activeEffect);
+    });
+  }
+  if (els.btnLedPower) {
+    els.btnLedPower.textContent = lampSetSim.powered ? '⏻ ON' : '⏻ OFF';
+    els.btnLedPower.classList.toggle('active', lampSetSim.powered);
+  }
+  if (els.btnLampsetCam) {
+    els.btnLampsetCam.textContent = lampSetSim.camMode === 'head' ? '↕ INTERO 2M' : '🔍 TESTA';
+    els.btnLampsetCam.classList.toggle('active', lampSetSim.camMode === 'head');
+  }
+}
+
+function evalLedPixel(effectId, i, n, t) {
+  const u = i / (n - 1); // 0 = bottom, 1 = top
+  if (effectId === 'scala') {
+    // Architectural staircase sweep: warm amber-white wave chasing upward with crisp cyan-white crest
+    const head = (t * 0.42) % 1.35;
+    const dist = head - u;
+    if (dist >= 0 && dist < 0.72) {
+      const env = Math.sin((dist / 0.72) * Math.PI);
+      const crest = Math.exp(-Math.pow((dist - 0.04) / 0.055, 2));
+      return [
+        Math.min(1, 0.20 + 0.80 * env + 0.30 * crest),
+        Math.min(1, 0.14 + 0.64 * env + 0.42 * crest),
+        Math.min(1, 0.06 + 0.30 * env + 0.75 * crest),
+      ];
+    }
+    return [0.16, 0.11, 0.05];
+  }
+  if (effectId === 'scan_mio') {
+    // Exact ESPHome 'Scan Effect With MIO': move_interval 50ms, scan_width: 2 bouncing along 120 LEDs!
+    const stepsPerSec = 20.0; // 1 / 0.05s
+    const cycle = (t * stepsPerSec) % (2 * (n - 1));
+    const pos = cycle < (n - 1) ? cycle : (2 * (n - 1) - cycle);
+    const d = Math.abs(i - pos);
+    if (d <= 2.2) return [1.0, 0.14, 0.08];
+    if (d <= 7.5) {
+      const f = Math.exp(-(d - 2.0) * 0.55);
+      return [0.95 * f, 0.16 * f, 0.06 * f];
+    }
+    return [0.04, 0.02, 0.03];
+  }
+  if (effectId === 'rainbow') {
+    return hslToRgb01(u * 1.15 - t * 0.24, 0.95, 0.54);
+  }
+  if (effectId === 'twinkle') {
+    const s = 0.5 + 0.5 * Math.sin(t * lampSetSim.twinkleSpeed[i] + lampSetSim.twinklePhase[i]);
+    const spark = Math.pow(s, 7.0);
+    const [rr, gg, bb] = hslToRgb01((i * 0.07 + t * 0.05) % 1, 0.75, 0.58);
+    return [0.06 + rr * spark, 0.06 + gg * spark, 0.09 + bb * spark];
+  }
+  // 'emergenza': 100% pure white staircase safety mode (HLK-LD2420 local fallback when not api.connected!)
+  return [1.0, 0.97, 0.92];
+}
+
+function updateLampLeds(dt) {
+  if (!lampSetSim) return;
+  lampSetSim.animTime += dt;
+  const eff = lampSetSim.effects[lampSetSim.activeEffect]?.id || 'scala';
+  const n = lampSetSim.ledCount;
+  const td = lampSetSim.texData;
+  const col = lampSetSim.tmpColor;
+
+  let rSum = 0, gSum = 0, bSum = 0;
+  for (let i = 0; i < n; i++) {
+    let r = 0, g = 0, b = 0;
+    if (lampSetSim.powered) {
+      [r, g, b] = evalLedPixel(eff, i, n, lampSetSim.animTime);
+    }
+    col.setRGB(r, g, b);
+    lampSetSim.ledInstanced.setColorAt(i, col);
+    const ti = i * 4;
+    td[ti + 0] = Math.round(r * 255);
+    td[ti + 1] = Math.round(g * 255);
+    td[ti + 2] = Math.round(b * 255);
+    td[ti + 3] = 255;
+    rSum += r; gSum += g; bSum += b;
+  }
+  if (lampSetSim.ledInstanced.instanceColor) {
+    lampSetSim.ledInstanced.instanceColor.needsUpdate = true;
+  }
+  lampSetSim.stripTex.needsUpdate = true;
+
+  for (const dr of lampSetSim.diffRecs) {
+    dr.origMat.emissiveIntensity = lampSetSim.powered ? 1.75 : 0.0;
+  }
+
+  // Update volumetric wall-wash sprites and 3 PointLights from sampled LED pixels
+  const showGlow = lampSetSim.powered && currentSlider < 0.15;
+  lampSetSim.wallGlowGroup.visible = showGlow;
+  for (const ws of lampSetSim.wallSprites) {
+    const ti = ws.ledIdx * 4;
+    const r = td[ti] / 255, g = td[ti + 1] / 255, b = td[ti + 2] / 255;
+    ws.mat.color.setRGB(r, g, b);
+    ws.mat.opacity = showGlow ? (0.12 + 0.24 * Math.max(r, g, b)) : 0.0;
+  }
+  for (const bl of lampSetSim.barLights) {
+    const ti = bl.ledIdx * 4;
+    const r = td[ti] / 255, g = td[ti + 1] / 255, b = td[ti + 2] / 255;
+    bl.light.color.setRGB(r, g, b);
+    bl.light.intensity = lampSetSim.powered ? (0.35 + 1.35 * Math.max(r, g, b)) : 0.0;
+  }
+
+  // MOSFET GPIO32 power_supply1 indicator LED (stays ON for 500ms keep_on_time after power off!)
+  if (!lampSetSim.powered) {
+    lampSetSim.offTimerSec = Math.min(10.0, lampSetSim.offTimerSec + dt);
+  }
+  const mosfetEnergized = lampSetSim.powered || (lampSetSim.offTimerSec < lampSetSim.mosfetKeepOnSec);
+  for (const mr of lampSetSim.mosfetLedRecs) {
+    if (mosfetEnergized) {
+      mr.origMat.emissive.setRGB(0.10, 1.0, 0.35);
+      mr.origMat.emissiveIntensity = 3.2;
+    } else {
+      mr.origMat.emissive.setHex(0x000000);
+      mr.origMat.emissiveIntensity = 0.0;
+    }
+    mr.origMat.needsUpdate = true;
+  }
+}
+
+function stepLampSetSim(dt) {
+  if (!lampSetSim) return;
+  updateLampLeds(dt);
+  if (lampSetSim.camLerp) {
+    const cl = lampSetSim.camLerp;
+    cl.t += dt;
+    const u = Math.min(1.0, cl.t / cl.dur);
+    const e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    camera.position.lerpVectors(cl.p0, cl.p1, e);
+    controls.target.lerpVectors(cl.t0, cl.t1, e);
+    if (u >= 1.0) lampSetSim.camLerp = null;
+  }
+}
+
 // Expose debug hook for automated studio captures
 window.__COPERLEO_VIEWER__ = {
-  setView(camPos, target, sliderVal = 0, lightVal = 1, xray = false, tiltDeg = null, hoistDrop = null, fanState = null) {
+  async setLampVariant(idx) {
+    await selectLampVariant(idx);
+    renderer.render(scene, camera);
+  },
+  setView(camPos, target, sliderVal = 0, lightVal = 1, xray = false, tiltDeg = null, hoistDrop = null, fanState = null, lampState = null) {
     if (!camera || !controls) return;
     camera.position.set(camPos[0], camPos[1], camPos[2]);
     controls.target.set(target[0], target[1], target[2]);
@@ -2256,6 +2792,13 @@ window.__COPERLEO_VIEWER__ = {
       applyFanTransforms();
       updateAirflowGeometry(fanState.dt ?? 0.25);
       updateFanHUD();
+    }
+    if (lampSetSim && lampState !== null) {
+      if (typeof lampState.powered === 'boolean') lampSetSim.powered = lampState.powered;
+      if (typeof lampState.effectIdx === 'number') lampSetSim.activeEffect = lampState.effectIdx;
+      if (typeof lampState.animTime === 'number') lampSetSim.animTime = lampState.animTime;
+      updateLampSetHUD();
+      updateLampLeds(0);
     }
     renderer.render(scene, camera);
   },

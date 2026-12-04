@@ -1,0 +1,550 @@
+{
+  "slug": "lampadari-scala-smart",
+  "version": 1,
+  "title": "6 Applique Smart a Mattoncini — Profilo 2m & 120 LED WS2815",
+  "subtitle": "Set completo per 3 pianerottoli · Switch tra le 6 varianti · Animazioni LED ESPHome live · Esploso elettronica",
+  "hints": "Switcha tra i 6 lampadari · Animazioni 120 LED WS2815 · Esploso ESP32/MOSFET/Radar · Raggi X",
+  "accent": "#ffffff",
+  "poster": "poster.webp",
+  "model": "model.glb",
+  "copyright": "© 2026 Vincenzo D'Ambrosio (Coperleo) · Solo visione dimostrativa",
+  "exposure": 1.12,
+  "envIntensity": 0.72,
+  "studioLightScale": 0.96,
+  "gridY": -1.4559999704360962,
+  "camera": {
+    "position": [
+      1.58,
+      0.12,
+      4.55
+    ],
+    "target": [
+      0.02,
+      0.04,
+      0.06
+    ],
+    "fov": 36,
+    "minDistance": 0.45,
+    "maxDistance": 7.5
+  },
+  "xrayKeepOpaque": [
+    "esp32_shield",
+    "scheda_mosfet",
+    "radar_ld2420",
+    "cablaggio_interno",
+    "striscia_ws2815",
+    "telecamera_hikvision"
+  ],
+  "lampSetSim": {
+    "defaultVariant": 0,
+    "defaultEffect": 0,
+    "defaultPowered": true,
+    "mosfetKeepOnMs": 500,
+    "mosfetPartName": "scheda_mosfet",
+    "mosfetLedMat": "mosfet_led",
+    "diffuserPartName": "diffusore_opalino",
+    "stripPartName": "striscia_ws2815",
+    "wallPartName": "parete_supporto",
+    "ledCount": 120,
+    "ledStart": [
+      0.0,
+      -1.3795,
+      0.004
+    ],
+    "ledEnd": [
+      0.0,
+      0.8419,
+      0.004
+    ],
+    "ledSize": [
+      0.0056,
+      0.0056,
+      0.00202
+    ],
+    "camFull": {
+      "position": [
+        1.58,
+        0.12,
+        4.55
+      ],
+      "target": [
+        0.02,
+        0.04,
+        0.06
+      ]
+    },
+    "camHead": {
+      "position": [
+        0.64,
+        1.18,
+        1.24
+      ],
+      "target": [
+        0.02,
+        1.06,
+        0.08
+      ]
+    },
+    "variants": [
+      {
+        "id": 1,
+        "shortLabel": "1 · CAM",
+        "fullTitle": "1/6 · NODO TERRA-02 (TELECAMERA HIKVISION + 3 PULSANTI)",
+        "file": null,
+        "nodes": [
+          "tasselli_fischer",
+          "telaio_muro_inf",
+          "telaio_muro_sup",
+          "scocca_v1_rosso",
+          "scocca_v1_giallo",
+          "scocca_v1_verde_cam",
+          "collare_camera",
+          "supporto_lego_3900_post",
+          "supporto_lego_3900_ant",
+          "telecamera_hikvision"
+        ]
+      },
+      {
+        "id": 2,
+        "shortLabel": "2",
+        "fullTitle": "2/6 · PIANEROTTOLO 1B (BLU L + ROSSO 1×2)",
+        "file": "variant_2.glb",
+        "nodes": [
+          "tasselli_v2",
+          "telaio_v2",
+          "scocca_v2_blu",
+          "scocca_v2_rosso"
+        ]
+      },
+      {
+        "id": 3,
+        "shortLabel": "3",
+        "fullTitle": "3/6 · PIANEROTTOLO 2A (BLU 1×3 + VERDE L)",
+        "file": "variant_3.glb",
+        "nodes": [
+          "tasselli_v3",
+          "telaio_v3",
+          "scocca_v3_blu",
+          "scocca_v3_verde"
+        ]
+      },
+      {
+        "id": 4,
+        "shortLabel": "4",
+        "fullTitle": "4/6 · PIANEROTTOLO 2B (TRICOLORE GIALLO + VERDE + ROSSO)",
+        "file": "variant_4.glb",
+        "nodes": [
+          "tasselli_v4",
+          "telaio_v4",
+          "scocca_v4_giallo",
+          "scocca_v4_verde",
+          "scocca_v4_rosso"
+        ]
+      },
+      {
+        "id": 5,
+        "shortLabel": "5",
+        "fullTitle": "5/6 · PIANEROTTOLO 3A (BLU L + GIALLO 2×2)",
+        "file": "variant_5.glb",
+        "nodes": [
+          "tasselli_v5",
+          "telaio_v5",
+          "scocca_v5_blu",
+          "scocca_v5_giallo"
+        ]
+      },
+      {
+        "id": 6,
+        "shortLabel": "6 · PINZA",
+        "fullTitle": "6/6 · PIANEROTTOLO 3B (DETTAGLIO MANO PINZA MINIFIGURE)",
+        "file": "variant_6.glb",
+        "nodes": [
+          "tasselli_v6",
+          "telaio_v6",
+          "scocca_v6_rosso",
+          "scocca_v6_giallo_pinza"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "id": "scala",
+        "label": "SCALA",
+        "desc": "Onda progressiva sincronizzata da Master lungo i 120 LED"
+      },
+      {
+        "id": "scan_mio",
+        "label": "SCAN MIO",
+        "desc": "Effetto 'Scan Effect With MIO' (50 ms, scan_width: 2)"
+      },
+      {
+        "id": "rainbow",
+        "label": "RAINBOW",
+        "desc": "addressable_rainbow fluido sui 120 pixel WS2815"
+      },
+      {
+        "id": "twinkle",
+        "label": "TWINKLE",
+        "desc": "addressable_twinkle / scintillio dinamico"
+      },
+      {
+        "id": "emergenza",
+        "label": "BIANCO",
+        "desc": "Fail-Safe Radar 24 GHz offline (RGB 100% locale)"
+      }
+    ]
+  },
+  "parts": {
+    "parete_supporto": {
+      "explode": [
+        0.0,
+        0.0,
+        -0.05
+      ],
+      "label": "Parete Vano Scala & Ingresso Corrugato 12 V",
+      "desc": "Piano murario di riferimento da cui escono i due cavi di alimentazione 12 V DC da 1,5 mm² (provenienti dall'alimentatore di pianerottolo) e i fissaggi a muro Fischer."
+    },
+    "profilo_alluminio": {
+      "explode": [
+        0.0,
+        -0.04,
+        0.12
+      ],
+      "label": "Profilo Estruso in Alluminio Anodizzato (2000 × 57 × 9 mm)",
+      "desc": "Profilo architettonico in alluminio lungo 2 metri con alette laterali raccordate a filo muro e canale centrale da 14 mm per dissipare il calore della striscia LED."
+    },
+    "striscia_ws2815": {
+      "explode": [
+        0.0,
+        -0.04,
+        0.28
+      ],
+      "label": "Striscia LED WS2815 12 V Indirizzabile (2 m · 120 LED · 60 IC/m)",
+      "desc": "120 LED RGB SMD 5050 controllabili singolarmente (1 IC per LED, 18 W totali) con doppia linea dati ridondante DI/BI: se un LED si guasta il segnale salta al successivo senza interrompere la barra."
+    },
+    "diffusore_opalino": {
+      "explode": [
+        0.0,
+        -0.04,
+        0.46
+      ],
+      "label": "Diffusore Opalino a Scatto in Policarbonato (2000 × 14 mm)",
+      "desc": "Copertura satinata bianco latte incastrata sul canale da 14 mm: ammorbidisce i 120 punti LED in una lama di luce continua e uniforme lungo tutta la rampa scala."
+    },
+    "esp32_shield": {
+      "explode": [
+        -0.18,
+        0.04,
+        0.54
+      ],
+      "label": "ESP32 DevKit su Expansion Shield Nera (ESPHome · Arduino + NeoPixelBus)",
+      "desc": "Cuore di controllo di ogni lampadario: alimentato a 12 V tramite jack DC sulla shield con regolatore integrato, pilota direttamente i 120 LED su GPIO19 (800 kbps) senza level-shifter esterno."
+    },
+    "scheda_mosfet": {
+      "explode": [
+        0.2,
+        0.12,
+        0.54
+      ],
+      "label": "Modulo MOSFET Power Cutoff (GPIO32 · power_supply1 · Zero Standby)",
+      "desc": "Interruttore allo stato solido comandato da ESPHome: scollega fisicamente i 12 V della striscia WS2815 dopo 500 ms dallo spegnimento (keep_on_time), azzerando il consumo parassita dei 120 IC."
+    },
+    "radar_ld2420": {
+      "explode": [
+        0.2,
+        -0.1,
+        0.54
+      ],
+      "label": "Sensore Radar 24 GHz mmWave HLK-LD2420 (Fail-Safe Locale)",
+      "desc": "Alloggiato nel supporto stampato in 3D (ld2420 v2) dietro la scocca PETG: rileva la presenza attraverso la plastica e, se cade il Wi-Fi o Home Assistant (not api.connected), accende la luce bianca al 100% in autonomia."
+    },
+    "cablaggio_interno": {
+      "explode": [
+        0.0,
+        -0.02,
+        0.34
+      ],
+      "label": "Cablaggio Interno & Dorsale 12 V in Cavo da 1,5 mm²",
+      "desc": "Coppia di cavi da 1,5 mm² provenienti dalla cassetta di pianerottolo (ΔV < 0,2 V a 1,5 A), distribuzione a shield ESP32 e MOSFET, dati GPIO19 → DI, linea BI a massa e bus UART del radar (più i 3 ingressi pulsanti GPIO25/26/27 sul nodo 1)."
+    },
+    "tasselli_fischer": {
+      "explode": [
+        0.0,
+        0.0,
+        0.04
+      ],
+      "label": "Tasselli Fischer & Viti di Ancoraggio Parete",
+      "desc": "Ancoraggio meccanico diretto del telaio interno in PETG alla muratura della scala."
+    },
+    "telaio_muro_inf": {
+      "explode": [
+        0.0,
+        -0.04,
+        0.18
+      ],
+      "label": "Telaio Strutturale Inferiore base2 (PETG Nero · 60% Infill · 5 Perimetri)",
+      "desc": "Piastra portante a parete con scasso inferiore calibrato per bloccare il profilo in alluminio da 2 metri e alloggiare l'elettronica."
+    },
+    "telaio_muro_sup": {
+      "explode": [
+        0.0,
+        0.12,
+        0.2
+      ],
+      "label": "Telaio Rinforzato Superiore base2_2 (PETG Nero · 60% Infill · 5 Perimetri)",
+      "desc": "Struttura portante ad alta densità dedicata al nodo con telecamera: scarica sul muro il momento flettente della torre verde sporgente e della turret Hikvision."
+    },
+    "scocca_v1_rosso": {
+      "explode": [
+        -0.12,
+        -0.06,
+        0.8
+      ],
+      "label": "Scocca Esterna Mattoncino 2×2 Rosso (SUNLU PETG · Incastro a Filo)",
+      "desc": "Guscio esterno puramente estetico stampato in PETG rosso che avvolge a scatto il telaio interno nero e abbraccia la testa del profilo da 2 metri."
+    },
+    "scocca_v1_giallo": {
+      "explode": [
+        0.22,
+        0.04,
+        0.8
+      ],
+      "label": "Scocca Esterna Mattoncino a L Giallo (SUNLU PETG)",
+      "desc": "Elemento modulare laterale ad incastro che completa la composizione tetris della testa del nodo 1."
+    },
+    "scocca_v1_verde_cam": {
+      "explode": [
+        -0.12,
+        0.16,
+        0.8
+      ],
+      "label": "Torre Rinforzata Verde 1×2 Profonda (197,6 mm · Passaggio Cavo Camera)",
+      "desc": "Scocca maggiorata in PETG verde (25% infill, 3 perimetri, ironing superiore) che avanza di quasi 20 cm dal muro per offrire campo visivo libero alla telecamera con canalina interna dedicata."
+    },
+    "collare_camera": {
+      "explode": [
+        -0.12,
+        0.24,
+        0.88
+      ],
+      "label": "Collare di Transizione Telecamera (Corpo81 · PETG Rosso)",
+      "desc": "Raccordo strutturale incastrato sopra la torre verde con passaggio cavo centrale per lo stelo del supporto superiore."
+    },
+    "supporto_lego_3900_post": {
+      "explode": [
+        -0.12,
+        0.34,
+        0.74
+      ],
+      "label": "Supporto Superiore Pezzo LEGO 3900 — Semiguscio Posteriore (PETG Blu · 30% Infill)",
+      "desc": "Rielaborazione in scala maggiorata dell'iconico cartello LEGO 3900 diviso in due semigusci per racchiudere il cavo della telecamera e reggerla saldamente in quota."
+    },
+    "supporto_lego_3900_ant": {
+      "explode": [
+        -0.12,
+        0.34,
+        1.0
+      ],
+      "label": "Supporto Superiore Pezzo LEGO 3900 — Semiguscio Anteriore (PETG Blu · 30% Infill)",
+      "desc": "Metà anteriore dell'anello porta-telecamera con battuta circolare sagomata sulla ghiera della turret Hikvision."
+    },
+    "telecamera_hikvision": {
+      "explode": [
+        -0.12,
+        0.34,
+        1.24
+      ],
+      "label": "Telecamera Turret ('a Occhio') Hikvision & Cavo Nascosto",
+      "desc": "Telecamera di sorveglianza a cupola/eyeball orientata sul pianerottolo d'ingresso, con cavo instradato interamente dentro lo stelo LEGO 3900 fino al muro."
+    },
+    "tasselli_v2": {
+      "explode": [
+        0.0,
+        0.0,
+        0.04
+      ],
+      "label": "Tasselli Fischer Nodo 2",
+      "desc": "Ancoraggio a parete del telaio base1 sul primo pianerottolo."
+    },
+    "telaio_v2": {
+      "explode": [
+        0.0,
+        0.0,
+        0.19
+      ],
+      "label": "Telaio Interno base1 (PETG Nero · 50% Infill · 4 Perimetri)",
+      "desc": "Struttura compatta 140×140×64 mm fissata a muro coi Fischer e sede inferiore per il profilo da 2 metri."
+    },
+    "scocca_v2_blu": {
+      "explode": [
+        -0.12,
+        -0.06,
+        0.8
+      ],
+      "label": "Scocca Mattoncino a L Blu (PETG)",
+      "desc": "Guscio esterno in PETG blu ad incastro sul telaio base1."
+    },
+    "scocca_v2_rosso": {
+      "explode": [
+        0.16,
+        0.14,
+        0.8
+      ],
+      "label": "Scocca Mattoncino 1×2 Rosso (PETG)",
+      "desc": "Elemento verticale in PETG rosso che completa l'applique 2."
+    },
+    "tasselli_v3": {
+      "explode": [
+        0.0,
+        0.0,
+        0.04
+      ],
+      "label": "Tasselli Fischer Nodo 3",
+      "desc": "Ancoraggio a parete del telaio Corpo77 sul secondo pianerottolo."
+    },
+    "telaio_v3": {
+      "explode": [
+        0.0,
+        0.0,
+        0.19
+      ],
+      "label": "Telaio Interno Corpo77 (PETG Nero · 50% Infill · 5 Perimetri)",
+      "desc": "Struttura a muro 215×215×64 mm con fori Fischer, vano elettronica e sede profilo alluminio."
+    },
+    "scocca_v3_blu": {
+      "explode": [
+        -0.18,
+        0.12,
+        0.8
+      ],
+      "label": "Scocca Mattoncino 1×3 Blu (PETG)",
+      "desc": "Colonna verticale 3 stud in PETG blu."
+    },
+    "scocca_v3_verde": {
+      "explode": [
+        0.14,
+        -0.06,
+        0.8
+      ],
+      "label": "Scocca Mattoncino a L Verde (PETG)",
+      "desc": "Elemento a L in PETG verde accoppiato alla colonna blu."
+    },
+    "tasselli_v4": {
+      "explode": [
+        0.0,
+        0.0,
+        0.04
+      ],
+      "label": "Tasselli Fischer Nodo 4",
+      "desc": "Ancoraggio a parete del telaio Corpo75 sul secondo pianerottolo."
+    },
+    "telaio_v4": {
+      "explode": [
+        0.0,
+        0.0,
+        0.19
+      ],
+      "label": "Telaio Interno Corpo75 (PETG Nero · 40% Infill · 3 Perimetri)",
+      "desc": "Telaio a parete 215×215×64 mm per l'applique tricolore."
+    },
+    "scocca_v4_giallo": {
+      "explode": [
+        -0.22,
+        -0.08,
+        0.8
+      ],
+      "label": "Scocca Mattoncino 1×1 Giallo (PETG)",
+      "desc": "Modulo singolo 1×1 in PETG giallo sul fianco sinistro."
+    },
+    "scocca_v4_verde": {
+      "explode": [
+        0.16,
+        -0.06,
+        0.8
+      ],
+      "label": "Scocca Mattoncino a L Verde (PETG)",
+      "desc": "Modulo inferiore a L in PETG verde sopra l'innesto del profilo."
+    },
+    "scocca_v4_rosso": {
+      "explode": [
+        0.02,
+        0.18,
+        0.84
+      ],
+      "label": "Scocca Mattoncino 1×2 Rosso (PETG)",
+      "desc": "Modulo centrale superiore in PETG rosso."
+    },
+    "tasselli_v5": {
+      "explode": [
+        0.0,
+        0.0,
+        0.04
+      ],
+      "label": "Tasselli Fischer Nodo 5",
+      "desc": "Ancoraggio a parete del telaio Corpo76 sul terzo pianerottolo."
+    },
+    "telaio_v5": {
+      "explode": [
+        0.0,
+        0.0,
+        0.19
+      ],
+      "label": "Telaio Interno Corpo76 (PETG Nero · 40% Infill · 3 Perimetri)",
+      "desc": "Telaio portante 215×215×64 mm con vano elettronica ESP32/MOSFET/LD2420."
+    },
+    "scocca_v5_blu": {
+      "explode": [
+        -0.18,
+        -0.06,
+        0.8
+      ],
+      "label": "Scocca Mattoncino a L Blu (PETG)",
+      "desc": "Elemento inferiore a L in PETG blu."
+    },
+    "scocca_v5_giallo": {
+      "explode": [
+        0.16,
+        0.14,
+        0.8
+      ],
+      "label": "Scocca Mattoncino 2×2 Giallo (PETG)",
+      "desc": "Blocco quadrato 2×2 in PETG giallo in alto a destra."
+    },
+    "tasselli_v6": {
+      "explode": [
+        0.0,
+        0.0,
+        0.04
+      ],
+      "label": "Tasselli Fischer Nodo 6",
+      "desc": "Ancoraggio a parete del telaio Corpo78 sul terzo pianerottolo."
+    },
+    "telaio_v6": {
+      "explode": [
+        0.0,
+        0.0,
+        0.19
+      ],
+      "label": "Telaio Interno Corpo78 (PETG Nero · 40% Infill · 3 Perimetri)",
+      "desc": "Telaio verticale compatto 140×215×64 mm per l'applique con dettaglio pinza."
+    },
+    "scocca_v6_rosso": {
+      "explode": [
+        0.16,
+        -0.06,
+        0.8
+      ],
+      "label": "Scocca Mattoncino a L Rosso (PETG)",
+      "desc": "Guscio inferiore a L in PETG rosso con innesto per il profilo da 2 metri."
+    },
+    "scocca_v6_giallo_pinza": {
+      "explode": [
+        -0.2,
+        0.14,
+        0.8
+      ],
+      "label": "Scocca Gialla 1×2 con Mano Pinza Minifigure (PETG)",
+      "desc": "Dettaglio iconico dell'ultimo pianerottolo: integra sul fianco sinistro la caratteristica mano a pinza stile minifigure."
+    }
+  }
+}

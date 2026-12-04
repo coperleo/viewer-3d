@@ -489,8 +489,66 @@ html, body {
   pointer-events: none;
 }
 
+/* ── v2.6 Multi-Lamp Switcher Bar & 120-LED WS2815 Strip Controls ── */
+.hud-lampset-bar {
+  position: absolute;
+  top: 52px;
+  left: 14px;
+  right: 14px;
+  z-index: 13;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.ctrl-lampset {
+  gap: 7px;
+  padding: 5px 9px;
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.48);
+}
+.lampset-btn,
+.effect-btn {
+  padding: 4px 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.lampset-btn:hover,
+.effect-btn:hover {
+  color: #fff;
+}
+.lampset-btn.active,
+.effect-btn.active {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.20);
+}
+.lampset-btn.loading {
+  opacity: 0.55;
+  cursor: wait;
+}
+.ctrl-ledstrip {
+  gap: 7px;
+}
+.has-lampset-bar .part-inspector {
+  top: 96px;
+}
+
 @media (max-width: 560px) {
   .hud-top { top: 10px; left: 10px; right: 10px; }
+  .hud-lampset-bar { top: 46px; left: 8px; right: 8px; }
+  .ctrl-lampset { flex-wrap: wrap; justify-content: center; gap: 5px; padding: 4px 7px; }
+  .lampset-btn, .effect-btn { padding: 3px 6px; font-size: 9px; }
+  .has-lampset-bar .part-inspector { top: 112px; }
   .hud-bottom { bottom: 20px; left: 8px; right: 8px; gap: 6px; }
   .ctrl-group { padding: 5px 8px; gap: 6px; }
   .hud-icon-btn { width: 29px; height: 29px; font-size: 13px; }
